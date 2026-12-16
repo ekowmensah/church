@@ -83,16 +83,56 @@ if (!function_exists('report_render_server_pagination')) {
     }
 }
 
+if (!function_exists('report_has_top_level_limit')) {
+    /** Detect an outer LIMIT while ignoring nested queries, quoted text and comments. */
+    function report_has_top_level_limit($sql)
+    {
+        $length = strlen($sql);
+        $depth = 0;
+        for ($i = 0; $i < $length; $i++) {
+            $char = $sql[$i];
+            if ($char === "'" || $char === '"' || $char === '`') {
+                $quote = $char;
+                while (++$i < $length) {
+                    if ($sql[$i] === "\\" && $quote !== '`') {
+                        $i++;
+                    } elseif ($sql[$i] === $quote) {
+                        if ($i + 1 < $length && $sql[$i + 1] === $quote) {
+                            $i++;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            } elseif ($char === '#' || ($char === '-' && substr($sql, $i, 2) === '--' && ($i + 2 >= $length || ctype_space($sql[$i + 2])))) {
+                while ($i < $length && $sql[$i] !== "\n" && $sql[$i] !== "\r") $i++;
+            } elseif ($char === '/' && substr($sql, $i, 2) === '/*') {
+                $end = strpos($sql, '*/', $i + 2);
+                $i = $end === false ? $length : $end + 1;
+            } elseif ($char === '(') {
+                $depth++;
+            } elseif ($char === ')') {
+                $depth--;
+            } elseif ($depth === 0 && (ctype_alpha($char) || $char === '_')) {
+                $start = $i;
+                while ($i + 1 < $length && (ctype_alnum($sql[$i + 1]) || $sql[$i + 1] === '_' || $sql[$i + 1] === '$')) $i++;
+                if (strcasecmp(substr($sql, $start, $i - $start + 1), 'limit') === 0) return true;
+            }
+        }
+        return false;
+    }
+}
+
 if (!function_exists('report_paginate_query')) {
     /**
      * Execute one filtered SELECT with an SQL-level COUNT and LIMIT/OFFSET.
      * The input SQL must not end in a semicolon and must not already contain
-     * LIMIT/OFFSET. Placeholder types and values are reused for the count.
+     * a top-level LIMIT. Placeholder types and values are reused for the count.
      */
     function report_paginate_query(mysqli $conn, $sql, $types = '', array $params = [], $defaultPerPage = 25)
     {
         $sql = rtrim(trim((string) $sql), "; \t\n\r\0\x0B");
-        if (stripos($sql, 'select') !== 0 || preg_match('/\blimit\b/i', $sql)) {
+        if (stripos($sql, 'select') !== 0 || report_has_top_level_limit($sql)) {
             throw new InvalidArgumentException('Report pagination requires an unbounded SELECT statement.');
         }
 
