@@ -66,6 +66,23 @@ if ($member_id) {
     $member_church_id = (int) ($m['church_id'] ?? 0);
 }
 
+$dashboard_church = null;
+$dashboard_church_officers = [];
+if ($member_church_id > 0) {
+    $church_stmt = $conn->prepare('SELECT c.name, c.church_code, c.circuit_code, c.logo, p.denomination, p.diocese, p.circuit, p.society, p.postal_address, p.telephone, p.email, p.website, p.portal, p.gps_address, p.street_address, p.online_address FROM churches c LEFT JOIN church_profiles p ON p.church_id = c.id WHERE c.id = ?');
+    $church_stmt->bind_param('i', $member_church_id);
+    $church_stmt->execute();
+    $dashboard_church = $church_stmt->get_result()->fetch_assoc();
+    $church_stmt->close();
+    if ($dashboard_church) {
+        $officer_stmt = $conn->prepare("SELECT o.position_title, m.phone, m.telephone, m.email, TRIM(CONCAT_WS(' ', m.first_name, m.middle_name, m.last_name)) AS full_name FROM church_officers o JOIN members m ON m.id = o.member_id WHERE o.church_id = ? AND m.church_id = o.church_id AND m.status = 'active' AND m.is_archived = 0 ORDER BY o.position_title, m.last_name, m.first_name");
+        $officer_stmt->bind_param('i', $member_church_id);
+        $officer_stmt->execute();
+        $dashboard_church_officers = $officer_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $officer_stmt->close();
+    }
+}
+
 $due_bible_class_attendance = [];
 $bible_class_attendance_queue = [
     'date' => date('Y-m-d'), 'page' => 1, 'per_page' => 12,
@@ -294,6 +311,45 @@ if ($member_id) {
         </div>
     </div>
 </div>
+<!-- The member's own church information remains visible after the welcome banner closes. -->
+<section class="card shadow-sm mb-4" aria-labelledby="memberChurchHeading">
+    <div class="card-header bg-white"><h2 class="h5 mb-0 font-weight-bold text-primary" id="memberChurchHeading"><i class="fas fa-church mr-2" aria-hidden="true"></i>My Church</h2></div>
+    <div class="card-body">
+    <?php if (!$dashboard_church): ?>
+        <p class="text-muted mb-0">Church information is not available for your membership.</p>
+    <?php else: ?>
+        <div class="d-flex align-items-center mb-3">
+            <?php if (!empty($dashboard_church['logo'])): ?><img src="<?= htmlspecialchars(BASE_URL . '/uploads/' . rawurlencode(basename($dashboard_church['logo'])), ENT_QUOTES, 'UTF-8') ?>" alt="" class="mr-3" style="max-width:70px;max-height:70px;object-fit:contain"><?php endif; ?>
+            <h3 class="h5 font-weight-bold mb-0"><?= htmlspecialchars((string) $dashboard_church['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+        </div>
+        <?php
+        $dashboard_church_fields = [
+            'denomination' => 'Denomination', 'diocese' => 'Diocese', 'circuit' => 'Circuit', 'society' => 'Society',
+            'church_code' => 'Church code', 'circuit_code' => 'Circuit code', 'postal_address' => 'Postal address',
+            'telephone' => 'Telephone', 'email' => 'Email', 'website' => 'Website', 'portal' => 'Portal',
+            'gps_address' => 'GPS address', 'street_address' => 'Street address', 'online_address' => 'Online address',
+        ];
+        ?>
+        <dl class="row mb-0">
+        <?php foreach ($dashboard_church_fields as $field => $label): if (trim((string) ($dashboard_church[$field] ?? '')) === '') continue; ?>
+            <dt class="col-sm-4 col-lg-2"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></dt><dd class="col-sm-8 col-lg-4" style="overflow-wrap:anywhere"><?= htmlspecialchars((string) $dashboard_church[$field], ENT_QUOTES, 'UTF-8') ?></dd>
+        <?php endforeach; ?>
+        </dl>
+        <h4 class="h6 font-weight-bold mt-3">Ministers and administration</h4>
+        <?php if (!$dashboard_church_officers): ?><p class="text-muted mb-0">No current positions listed.</p><?php else: ?>
+        <div class="row"><?php foreach ($dashboard_church_officers as $officer): ?><div class="col-sm-6 col-lg-4 mb-2"><span class="text-muted small d-block"><?= htmlspecialchars((string) $officer['position_title'], ENT_QUOTES, 'UTF-8') ?></span><strong><?= htmlspecialchars((string) $officer['full_name'], ENT_QUOTES, 'UTF-8') ?></strong>
+        <?php foreach (['phone' => 'Phone', 'telephone' => 'Telephone', 'email' => 'Email'] as $contactKey => $contactLabel): if (trim((string) ($officer[$contactKey] ?? '')) === '') continue; ?>
+            <div class="small" style="overflow-wrap:anywhere"><?= htmlspecialchars($contactLabel, ENT_QUOTES, 'UTF-8') ?>: <?= htmlspecialchars((string) $officer[$contactKey], ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endforeach; ?>
+        <?php if (empty($officer['phone']) && empty($officer['telephone']) && empty($officer['email'])): ?><div class="small text-muted">Contact not provided</div><?php endif; ?>
+        </div><?php endforeach; ?></div>
+        <?php endif; ?>
+    <?php endif; ?>
+    </div>
+</section>
+
+<section class="card shadow-sm mb-4" aria-labelledby="memberCommunicationHeading"><div class="card-body d-flex flex-wrap align-items-center justify-content-between"><div><h2 class="h5 font-weight-bold mb-1" id="memberCommunicationHeading">Church Communication</h2><p class="text-muted mb-2 mb-sm-0">Find church updates, reminders, notices and programmes.</p></div><div><a class="btn btn-outline-primary btn-sm mr-2" href="<?= BASE_URL ?>/views/member_communications.php?type=announcement">Announcements</a><a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/views/member_communications.php?type=notice">Notice Board</a></div></div></section>
+
 <!-- Enhanced Statistics Cards -->
 <div class="row mb-4">
     <!-- Attendance Card -->

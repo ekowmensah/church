@@ -3,6 +3,8 @@ require_once __DIR__.'/../config/config.php';
 require_once __DIR__.'/../helpers/auth.php';
 require_once __DIR__.'/../helpers/permissions_v2.php';
 require_once __DIR__.'/../helpers/role_based_filter.php';
+require_once __DIR__.'/../helpers/directory_person_filters.php';
+require_once __DIR__.'/../services/UnifiedAttendanceReportService.php';
 
 // Only allow logged-in users
 if (!is_logged_in()) {
@@ -37,6 +39,7 @@ $allowed_sort_fields = ['crn', 'last_name', 'first_name', 'phone', 'church_name'
 $sort_field = isset($_GET['sort']) && in_array($_GET['sort'], $allowed_sort_fields) ? $_GET['sort'] : 'last_name';
 $sort_direction = isset($_GET['order']) && $_GET['order'] === 'desc' ? 'DESC' : 'ASC';
 
+[$directoryFilters, $directoryFilterError] = directory_person_filters($_GET, false);
 // Build WHERE clause with filters. Membership categories remain visible here;
 // access is controlled by the scoped role filters below.
 $where_conditions = ["m.status = 'active'", 'm.is_archived = 0'];
@@ -108,6 +111,9 @@ if (!empty($_GET['status_filter'])) {
             break;
     }
 }
+
+if ($directoryFilterError !== '') $where_conditions[] = '1 = 0';
+else directory_person_apply($directoryFilters, 'm', false, $where_conditions, $params, $param_types);
 
 // ============================================
 // APPLY ROLE-BASED FILTERING
@@ -204,11 +210,14 @@ if (!empty($class_filter['sql'])) {
     $ss_param_types .= $class_filter['types'];
 }
 
+if ($directoryFilterError !== '') $ss_where_conditions[] = '1 = 0';
+else directory_person_apply($directoryFilters, 's', true, $ss_where_conditions, $ss_params, $ss_param_types);
+
 $ss_where_clause = !empty($ss_where_conditions) ? implode(' AND ', $ss_where_conditions) : '1=1';
 
 // Combine all parameters for prepared statements
-$all_params = array_merge($params, $ss_params);
-$all_param_types = $param_types . $ss_param_types;
+$all_params = $include_sunday_school ? array_merge($params, $ss_params) : $params;
+$all_param_types = $include_sunday_school ? $param_types . $ss_param_types : $param_types;
 
 // Handle CSV export
 if (isset($_GET['export']) && $_GET['export'] === 'csv' && $can_export) {
@@ -238,7 +247,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv' && $can_export) {
     SELECT 
         s.id, s.srn as crn, s.last_name, s.first_name, s.middle_name, s.contact as phone, s.gender,
         s.dayborn as day_born, s.photo, NULL as membership_status, 'active' as status, 
-        'no' as confirmed, 'no' as baptized, c.name as church_name, cl.name as class_name, 'sunday_school' as member_type
+        'no' as confirmed, s.baptized as baptized, c.name as church_name, cl.name as class_name, 'sunday_school' as member_type
     FROM sunday_school s
     LEFT JOIN churches c ON s.church_id = c.id
     LEFT JOIN bible_classes cl ON s.class_id = cl.id
@@ -337,7 +346,7 @@ $sql = "
         SELECT 
             s.id, s.srn as crn, s.last_name, s.first_name, s.middle_name, s.contact as phone, s.gender,
             s.dayborn as day_born, s.photo, NULL as membership_status, 'active' as status, 
-            'no' as confirmed, 'no' as baptized, c.name as church_name, cl.name as class_name, 'sunday_school' as member_type,
+            'no' as confirmed, s.baptized as baptized, c.name as church_name, cl.name as class_name, 'sunday_school' as member_type,
             'Junior Member' as computed_status
         FROM sunday_school s
         LEFT JOIN churches c ON s.church_id = c.id
@@ -983,13 +992,13 @@ ob_start();
         <!-- Search and Filter Section -->
         <div class="filter-section">
             <h5 class="mb-4">
-                <button class="btn btn-link p-0 text-dark font-weight-bold" type="button" data-toggle="collapse" data-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse" style="text-decoration: none;">
+                <button class="btn btn-link p-0 text-dark font-weight-bold" type="button" data-toggle="collapse" data-target="#filterCollapse" aria-expanded="<?= !empty($_GET) ? 'true' : 'false' ?>" aria-controls="filterCollapse" style="text-decoration: none;">
                     <i class="fas fa-filter mr-2"></i>Search & Filter Options
                     <i class="fas fa-chevron-down ml-2 text-muted" id="filterToggleIcon"></i>
                 </button>
             </h5>
             
-            <div class="collapse" id="filterCollapse">
+            <div class="collapse <?= !empty($_GET) ? 'show' : '' ?>" id="filterCollapse">
             <!-- Search Form -->
             <form method="get" class="mb-4">
                 <div class="row">
@@ -1074,12 +1083,10 @@ ob_start();
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-md-1 mb-3 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary btn-block">
-                            <i class="fas fa-search"></i>
-                        </button>
-                    </div>
                 </div>
+            <?php $directoryStudentFilters = false; require __DIR__.'/partials/directory_person_filters.php'; ?>
+                <?php if ($directoryFilterError !== ''): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($directoryFilterError, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
+                <div class="mb-3"><button type="submit" class="btn btn-primary">Apply filters</button> <a href="member_list.php" class="btn btn-secondary">Reset</a></div>
             </form>
             </div>
         </div>

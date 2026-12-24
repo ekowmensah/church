@@ -1,6 +1,7 @@
 <?php
 ob_start();
 session_start();
+require_once __DIR__.'/../helpers/member_extended_details.php';
 require_once __DIR__.'/../config/config.php';
 require_once __DIR__.'/../helpers/auth.php';
 require_once __DIR__.'/../helpers/permissions_v2.php';
@@ -427,34 +428,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $member && $member_id > 0) {
     $roles_of_serving = role_of_serving_normalize_ids((array) ($_POST['roles_of_serving'] ?? []));
     // Emergency contacts (dynamic)
     $emergency_contacts = $_POST['emergency_contacts'] ?? [];
-    // Photo upload
-    $photo = $member['photo'] ?? '';
-    $photo_data = $_POST['photo_data'] ?? '';
-    if ($photo_data && strpos($photo_data, 'data:image') === 0) {
-        // Camera base64 image
-        $img_parts = explode(',', $photo_data);
-        if (count($img_parts) === 2) {
-            $img_base64 = base64_decode($img_parts[1]);
-            $filename = uniqid('member_').'.png';
-            $dest_dir = __DIR__.'/../uploads/members/';
-            if (!is_dir($dest_dir)) {
-                mkdir($dest_dir, 0777, true);
-            }
-            $dest = $dest_dir . $filename;
-            file_put_contents($dest, $img_base64);
-            $photo = $filename;
-        }
-    } else if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
-        $filename = uniqid('member_').'.'.$ext;
-        $dest_dir = __DIR__.'/../uploads/members/';
-        if (!is_dir($dest_dir)) {
-            mkdir($dest_dir, 0777, true);
-        }
-        $dest = $dest_dir . $filename;
-        if (move_uploaded_file($_FILES['photo']['tmp_name'], $dest)) {
-            $photo = $filename;
-        }
+    $photo = (string) ($member['photo'] ?? ''); $newPhotoPath = null;
+    if (!$error) {
+        try { member_extended_input($_POST); $photo = member_photo_prepare($_FILES['photo'] ?? null, (string)($_POST['photo_data'] ?? ''), $photo, $newPhotoPath); }
+        catch (RuntimeException $e) { $error = $e->getMessage(); }
     }
     // Validate required fields (add more as needed)
     // Ensure $emergency_contacts is always an array of arrays
@@ -490,7 +467,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $member && $member_id > 0) {
         return $contact['name'] !== '' && $contact['mobile'] !== '' && $contact['relationship'] !== '';
     }));
     // Remove $membership_status from required fields (field removed from form)
-    if (!$first_name || !$last_name || !$gender || !$dob || !$place_of_birth || !$marital_status || ($marital_status === 'Married' && !$marriage_type) || !$home_town || !$region || !$phone || count($valid_contacts) === 0 || !$employment_status || !$baptized || !$confirmed || ($is_password_required && !$password)) {
+    if ($error) { /* Preserve the title, nationality or picture error. */ }
+    elseif (!$first_name || !$last_name || !$gender || !$dob || !$place_of_birth || !$marital_status || ($marital_status === 'Married' && !$marriage_type) || !$home_town || !$region || !$phone || count($valid_contacts) === 0 || !$employment_status || !$baptized || !$confirmed || ($is_password_required && !$password)) {
         // Debug output for troubleshooting
         $error = 'Please fill in all required fields (at least one emergency contact).';
     } elseif (($transferError = member_transfer_origin_validation_error($transferOrigin)) !== '') {
@@ -715,6 +693,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $member && $member_id > 0) {
             $church_id = isset($member['church_id']) ? (int) $member['church_id'] : 0;
             sync_member_user_account($conn, $member_id, $full_name, $email, $phone, $password_hash, $photo, $church_id);
 
+            member_extended_save($conn, $member_id, member_extended_input($_POST));
             $conn->commit();
         } catch (Throwable $e) {
             $conn->rollback();
@@ -766,6 +745,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $member && $member_id > 0) {
         $error = 'Database error. Please try again.';
     }
 }
+
+if (!empty($error) && !empty($newPhotoPath)) @unlink($newPhotoPath);
 
 ob_start();
 ?>
@@ -824,7 +805,7 @@ ob_start();
         
       </div>
       <div class="form-group col-md-4">
-        <label for="photo">Picture</label>
+        <label for="photo">Picture <span class="text-danger">*</span></label>
         <?php if (!empty($member['photo'])): ?>
           <div class="mb-2 p-2 bg-white border rounded" style="display:inline-block;"><img src="<?= BASE_URL ?>/uploads/members/<?=rawurlencode($member['photo'])?>" alt="Photo" style="height:70px;width:70px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.07);"></div>
         <?php endif; ?>
@@ -865,7 +846,8 @@ ob_start();
 <div class="card mb-4 border-primary">
   <div class="card-header bg-light border-primary"><strong>Personal Information</strong></div>
   <div class="card-body p-3">
-    <div class="form-row">
+    <?php $extendedMemberId = (int) $member_id; $extendedSection = 'titles'; require __DIR__.'/partials/member_extended_fields.php'; ?>
+                    <div class="form-row">
       <div class="form-group col-md-4">
         <label for="last_name">Surname <span class="text-danger">*</span></label>
         <input type="text" class="form-control" name="last_name" id="last_name" value="<?=htmlspecialchars($member['last_name'])?>" required>
@@ -879,6 +861,7 @@ ob_start();
         <input type="text" class="form-control" name="first_name" id="first_name" value="<?=htmlspecialchars($member['first_name'])?>" required>
       </div>
     </div>
+                    <?php $extendedSection = 'nationality'; require __DIR__.'/partials/member_extended_fields.php'; ?>
     <div class="form-row">
       <div class="form-group col-md-3">
         <label>Gender <span class="text-danger">*</span></label><br>
@@ -1099,6 +1082,7 @@ ob_start();
         <input type="text" class="form-control" name="occupation" id="occupation" value="<?=htmlspecialchars($member['occupation'] ?? '')?>">
       </div>
     </div>
+    <?php $extendedSection = 'education'; require __DIR__.'/partials/member_extended_fields.php'; ?>
   </div>
 </div>
 

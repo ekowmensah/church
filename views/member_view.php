@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/../helpers/member_extended_details.php';
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../helpers/auth.php';
 require_once __DIR__ . '/../helpers/permissions_v2.php';
@@ -76,10 +77,12 @@ $photoUrl = static function ($filename): ?string {
     return BASE_URL . '/uploads/members/' . rawurlencode($filename) . '?v=' . filemtime($path);
 };
 
+$extendedProfile = member_extended_get($conn, $memberId);
 $fullName = trim(implode(' ', array_filter([
     $member['first_name'] ?? '', $member['middle_name'] ?? '', $member['last_name'] ?? '',
 ])));
 $fullName = $fullName !== '' ? $fullName : 'Unnamed member';
+if ($extendedProfile['titles']) $fullName = implode(' ', $extendedProfile['titles']).' '.$fullName;
 $memberPhotoUrl = $photoUrl($member['photo'] ?? null);
 $age = $formatAge($member['dob'] ?? null);
 $canEdit = $isSuperAdmin || has_permission('edit_member');
@@ -270,6 +273,8 @@ ob_start();
           </div>
         </div>
       </section>
+
+      <?php require __DIR__.'/partials/member_extended_display.php'; ?>
 
       <section class="profile-card" id="profile-contact">
         <header><div><span>Reachability</span><h2>Contact and residence</h2></div><i class="fas fa-map-marked-alt"></i></header>

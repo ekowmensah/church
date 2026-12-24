@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/../helpers/member_extended_details.php';
 require_once __DIR__.'/../includes/member_auth.php';
 require_once __DIR__.'/../helpers/spouse_link_helper.php';
 require_once __DIR__.'/../helpers/csrf.php';
@@ -111,7 +112,7 @@ ob_start();
                             <input type="text" class="form-control" value="<?=htmlspecialchars($member['crn'])?>" readonly>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="photo">Picture</label>
+                            <label for="photo">Picture <span class="text-danger">*</span></label>
                             <?php if (!empty($member['photo'])): ?>
                                 <div class="mb-2 p-2 bg-white border rounded" style="display:inline-block;">
     <img src="<?= !empty($member['photo']) && file_exists(__DIR__.'/../uploads/members/' . $member['photo']) ? BASE_URL . '/uploads/members/' . rawurlencode($member['photo']) . '?v=' . time() : BASE_URL . '/assets/img/undraw_profile.svg' ?>" alt="Photo" style="height:70px;width:70px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.07);">
@@ -143,6 +144,7 @@ ob_start();
                             <small class="form-text text-muted">Password will be used to log in with your CRN as username.</small>
                         </div>
                     </div>
+                    <?php $extendedMemberId = (int) $member_id; $extendedSection = 'titles'; require __DIR__.'/partials/member_extended_fields.php'; ?>
                     <div class="form-row">
                         <div class="form-group col-md-4">
                             <label for="last_name">Surname <span class="text-danger">*</span></label>
@@ -157,6 +159,7 @@ ob_start();
                             <input type="text" class="form-control" name="first_name" id="first_name" value="<?=htmlspecialchars($member['first_name'])?>" required>
                         </div>
                     </div>
+                    <?php $extendedSection = 'nationality'; require __DIR__.'/partials/member_extended_fields.php'; ?>
                     <div class="form-row">
                         <div class="form-group col-md-4">
                             <label for="last_name">Surname <span class="text-danger">*</span></label>
@@ -298,6 +301,7 @@ ob_start();
                             </select>
                         </div>
                     </div>
+                    <?php $extendedSection = 'education'; require __DIR__.'/partials/member_extended_fields.php'; ?>
                     <hr>
                     <h5>Emergency Contacts <span class="text-danger">*</span></h5>
                     <div id="emergency-contacts-list">

@@ -76,6 +76,9 @@ if (isset($_SESSION['member_id'])) {
           </a>
         </li>
 
+        <li class="nav-item"><a class="nav-link modern-nav-link" href="<?= BASE_URL ?>/views/member_communications.php?type=announcement"><div class="nav-icon-wrapper"><i class="nav-icon fas fa-bullhorn"></i></div><span class="nav-text">Announcements</span><div class="nav-indicator"></div></a></li>
+        <li class="nav-item"><a class="nav-link modern-nav-link" href="<?= BASE_URL ?>/views/member_communications.php?type=notice"><div class="nav-icon-wrapper"><i class="nav-icon fas fa-clipboard-list"></i></div><span class="nav-text">Notice Board</span><div class="nav-indicator"></div></a></li>
+
         <li class="nav-item">
           <a class="nav-link modern-nav-link" href="<?php echo BASE_URL; ?>/views/messages.php">
             <div class="nav-icon-wrapper">

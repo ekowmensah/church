@@ -21,7 +21,7 @@ if (!is_logged_in()) {
 }
 
 // Permission check
-if (!has_permission('payment_statistics')) {
+if (!is_super_admin() && !has_permission('payment_statistics')) {
     http_response_code(403);
     echo json_encode(['success' => false, 'error' => 'Forbidden']);
     exit;
@@ -62,7 +62,10 @@ try {
             http_response_code(400);
             echo json_encode(['success' => false, 'error' => 'Invalid action']);
     }
-} catch (Exception $e) {
+} catch (InvalidArgumentException $e) {
+    http_response_code(422);
+    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+} catch (Throwable $e) {
     error_log('Payment analysis request failed: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['success' => false, 'error' => 'The payment analysis request could not be completed.']);
@@ -76,9 +79,8 @@ function saveAnalysis($conn, $user_id) {
     $payment_mode = $_POST['payment_mode'] ?? 'cash';
     
     // Validate date
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-        throw new Exception('Invalid date format');
-    }
+    $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', (string) $date);
+    if (!$parsedDate || $parsedDate->format('Y-m-d') !== $date) throw new InvalidArgumentException('Enter a valid date.');
     
     // Validate payment mode
     if (!in_array($payment_mode, ['cash', 'cheque'])) {
@@ -86,60 +88,30 @@ function saveAnalysis($conn, $user_id) {
     }
     
     if ($payment_mode === 'cash') {
-        // Cash denomination analysis
         $denominations = $_POST['denom'] ?? [];
-        $denomination_total = 0;
-        $notes_total = 0;
-        $coins_total = 0;
-        
-        // Calculate total
-        $denom_config = [
-            '200 Note' => 200, '100 Note' => 100, '50 Note' => 50,
-            '20 Note' => 20, '10 Note' => 10, '5 Note' => 5,
-            '2 Note' => 2, '1 Note' => 1, '2 Coin' => 2,
-            '1 Coin' => 1, '0.50p' => 0.5, '0.20p' => 0.2, '0.10p' => 0.1
-        ];
-        
-        $note_labels = ['200 Note', '100 Note', '50 Note', '20 Note', '10 Note', '5 Note', '2 Note', '1 Note'];
-        foreach ($denominations as $label => $qty) {
-            if (isset($denom_config[$label])) {
-                $line_total = intval($qty) * $denom_config[$label];
-                $denomination_total += $line_total;
-                if (in_array($label, $note_labels, true)) {
-                    $notes_total += $line_total;
-                } else {
-                    $coins_total += $line_total;
-                }
-            }
+        $token = (string) ($_POST['submission_token'] ?? '');
+        if (!is_array($denominations) || !preg_match('/^[a-f0-9]{32}$/', $token)) throw new InvalidArgumentException('Invalid cash submission. Refresh the page and try again.');
+        $values = ['200 Note'=>20000, '100 Note'=>10000, '50 Note'=>5000, '20 Note'=>2000, '10 Note'=>1000, '5 Note'=>500, '2 Note'=>200, '1 Note'=>100, '2 Coin'=>200, '1 Coin'=>100, '0.50p'=>50, '0.20p'=>20, '0.10p'=>10];
+        $normalized = []; $notesCents = 0; $coinsCents = 0;
+        foreach ($denominations as $label => $quantity) {
+            if (!isset($values[$label]) || !is_scalar($quantity) || !preg_match('/^\d{1,7}$/', (string)$quantity)) throw new InvalidArgumentException('Enter non-negative whole-number quantities for valid denominations.');
+            $quantity = (int)$quantity; $normalized[$label] = $quantity;
+            if (str_ends_with($label, 'Note')) $notesCents += $quantity * $values[$label]; else $coinsCents += $quantity * $values[$label];
         }
-        
-        // Save to database
-        $stmt = $conn->prepare("
-            INSERT INTO payment_analyses 
-            (analysis_date, payment_mode, created_by, denomination_data,
-             denomination_total, notes_total, coins_total, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'submitted')
-            ON DUPLICATE KEY UPDATE
-            denomination_data = VALUES(denomination_data),
-            denomination_total = VALUES(denomination_total),
-            notes_total = VALUES(notes_total),
-            coins_total = VALUES(coins_total),
-            updated_at = CURRENT_TIMESTAMP
-        ");
-        
-        $denom_json = json_encode($denominations);
-        $stmt->bind_param('ssisddd', $date, $payment_mode, $user_id, $denom_json, $denomination_total, $notes_total, $coins_total);
-        $stmt->execute();
-        $stmt->close();
-        
-        echo json_encode([
-            'success' => true,
-            'message' => 'Cash analysis saved successfully',
-            'total' => $denomination_total,
-            'notes_total' => $notes_total,
-            'coins_total' => $coins_total
-        ]);
-        
+        $totalCents = $notesCents + $coinsCents;
+        if ($totalCents <= 0 || $totalCents > 9999999999) throw new InvalidArgumentException('Enter a cash amount between 0.01 and 99,999,999.99.');
+        $denomJson = json_encode($normalized, JSON_THROW_ON_ERROR); $total = $totalCents / 100; $notes = $notesCents / 100; $coins = $coinsCents / 100;
+        try {
+            $stmt = $conn->prepare("INSERT INTO payment_analyses (analysis_date,payment_mode,created_by,denomination_data,denomination_total,notes_total,coins_total,status,submission_token) VALUES (?,'cash',?,?,?,?,?,'submitted',?)");
+            $stmt->bind_param('sisddds', $date, $user_id, $denomJson, $total, $notes, $coins, $token); $stmt->execute(); $stmt->close();
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() !== 1062) throw $e;
+            $stmt = $conn->prepare("SELECT analysis_date, denomination_data FROM payment_analyses WHERE submission_token=? AND created_by=? AND payment_mode='cash'");
+            $stmt->bind_param('si', $token, $user_id); $stmt->execute(); $previous = $stmt->get_result()->fetch_assoc(); $stmt->close();
+            if (!$previous || $previous['analysis_date'] !== $date || json_decode($previous['denomination_data'], true) !== $normalized) throw new InvalidArgumentException('This submission was already used. Refresh the page before submitting again.');
+        }
+        echo json_encode(['success'=>true, 'message'=>'Cash submission saved successfully', 'total'=>$total, 'notes_total'=>$notes, 'coins_total'=>$coins]);
+
     } else if ($payment_mode === 'cheque') {
         // Cheque analysis
         $cheque_count = intval($_POST['cheque_count'] ?? 0);

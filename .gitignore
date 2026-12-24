@@ -626,3 +626,4 @@ tests/birthday_directory_contact_smoke.php
 tests/hubtel_status_amount_verification.php
 tests/member_column_selector_smoke.php
 tests/member_portal_online_payment_integrity_smoke.php
+config/config.php

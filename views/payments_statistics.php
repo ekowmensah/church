@@ -227,18 +227,10 @@ try {
     }
     $stmt->close();
 
-    // The denomination editor is for one day, so compare it with the end date only.
-    if ($filter_by_user) {
-        $stmt = $conn->prepare("SELECT COALESCE(SUM(amount), 0) FROM v_posted_payments WHERE payment_date >= ? AND payment_date < DATE_ADD(?, INTERVAL 1 DAY) AND LOWER(TRIM(mode))='cash' AND recorded_by=?");
-        $stmt->bind_param('ssi', $date, $date, $current_user_id);
-    } else {
-        $stmt = $conn->prepare("SELECT COALESCE(SUM(amount), 0) FROM v_posted_payments WHERE payment_date >= ? AND payment_date < DATE_ADD(?, INTERVAL 1 DAY) AND LOWER(TRIM(mode))='cash'");
-        $stmt->bind_param('ss', $date, $date);
-    }
-    $stmt->execute();
-    $stmt->bind_result($analysis_cash_total);
-    $stmt->fetch();
-    $stmt->close();
+    // Compare this submission with the current cashier's own posted cash for the day.
+    $stmt = $conn->prepare("SELECT COALESCE(SUM(payment.amount), 0) FROM payments payment JOIN users cashier ON cashier.id = payment.recorded_by AND cashier.church_id = payment.church_id WHERE payment.payment_date >= ? AND payment.payment_date < DATE_ADD(?, INTERVAL 1 DAY) AND LOWER(TRIM(payment.mode))='cash' AND payment.recorded_by=? AND (payment.reversal_approved_at IS NULL OR payment.reversal_undone_at IS NOT NULL) AND LOWER(TRIM(COALESCE(payment.status, ''))) NOT IN ('pending','failed','rejected','cancelled','canceled')");
+    $stmt->bind_param('ssi', $date, $date, $current_user_id);
+    $stmt->execute(); $stmt->bind_result($analysis_cash_total); $stmt->fetch(); $stmt->close();
 } catch (Throwable $e) {
     $total_cash = 0.00;
     $total_cheque = 0.00;
@@ -253,6 +245,7 @@ $entry_coins_total = 0;
 $cheque_entry = ['count' => 0, 'total' => 0.00, 'details' => ''];
 $analysis_history = [];
 $analysis_cashiers = [];
+$historySource = "(SELECT analysis.id, analysis.analysis_date, analysis.created_by AS cashier_id, user_account.name AS cashier_name, user_account.church_id, analysis.payment_mode, analysis.denomination_data, analysis.notes_total, analysis.coins_total, analysis.denomination_total, analysis.cheque_count, analysis.cheque_total, analysis.status, analysis.created_at, analysis.updated_at FROM payment_analyses analysis JOIN users user_account ON user_account.id = analysis.created_by)";
 $analysis_cashier_filter = $can_review_cash_analyses ? max(0, (int) ($_GET['cashier_id'] ?? 0)) : 0;
 
 try {
@@ -262,7 +255,7 @@ try {
         SELECT payment_mode, denomination_data, denomination_total, notes_total,
                coins_total, cheque_count, cheque_total, cheque_details
         FROM payment_analyses
-        WHERE analysis_date = ? AND created_by = ?
+        WHERE analysis_date = ? AND created_by = ? AND payment_mode = 'cheque'
     ");
     $stmt->bind_param('si', $date, $current_user_id);
     
@@ -288,7 +281,7 @@ try {
 
     if ($can_review_cash_analyses && !$is_super_admin) {
         $cashierStmt = $conn->prepare(
-            'SELECT DISTINCT cashier_id, cashier_name FROM v_cashier_denomination_history'
+            'SELECT DISTINCT cashier_id, cashier_name FROM ' . $historySource . ' history'
             . " WHERE analysis_date BETWEEN ? AND ? AND church_id = ? AND payment_mode = 'cash'"
             . ' ORDER BY cashier_name'
         );
@@ -298,7 +291,7 @@ try {
         $cashierStmt->close();
     } elseif ($is_super_admin) {
         $cashierStmt = $conn->prepare(
-            'SELECT DISTINCT cashier_id, cashier_name FROM v_cashier_denomination_history'
+            'SELECT DISTINCT cashier_id, cashier_name FROM ' . $historySource . ' history'
             . ' WHERE analysis_date BETWEEN ? AND ? ORDER BY cashier_name'
         );
         $cashierStmt->bind_param('ss', $start_date, $end_date);
@@ -310,14 +303,16 @@ try {
     $historySql = "SELECT history.*,
                           COALESCE((
                               SELECT SUM(payment.amount)
-                                FROM v_posted_payments payment
-                               WHERE payment.church_id = history.church_id
+                                FROM payments payment
+                               WHERE (payment.reversal_approved_at IS NULL OR payment.reversal_undone_at IS NOT NULL)
+                                 AND LOWER(TRIM(COALESCE(payment.status, ''))) NOT IN ('pending','failed','rejected','cancelled','canceled')
+                                 AND payment.church_id = history.church_id
                                  AND payment.recorded_by = history.cashier_id
                                  AND payment.payment_date >= history.analysis_date
                                  AND payment.payment_date < DATE_ADD(history.analysis_date, INTERVAL 1 DAY)
                                  AND LOWER(TRIM(payment.mode)) = 'cash'
                           ), 0) AS posted_cash_total
-                     FROM v_cashier_denomination_history history
+                     FROM {$historySource} history
                     WHERE history.analysis_date BETWEEN ? AND ?";
     if ($can_review_cash_analyses) {
         if (!$is_super_admin) $historySql .= ' AND history.church_id = ?';
@@ -352,18 +347,32 @@ try {
 
 // Calculate grand total from database (all payment methods)
 $grand_total = $total_all_methods;
-$cashAnalysisSummary = ['submissions' => 0, 'matched' => 0, 'short' => 0, 'over' => 0, 'variance' => 0.0];
-foreach ($analysis_history as $analysisRow) {
-    if ($analysisRow['payment_mode'] !== 'cash') continue;
-    $declaredTotal = (float) $analysisRow['denomination_total'];
-    $postedTotal = (float) ($analysisRow['posted_cash_total'] ?? 0);
-    $variance = $declaredTotal - $postedTotal;
-    $cashAnalysisSummary['submissions']++;
-    $cashAnalysisSummary['variance'] += $variance;
-    if (abs($variance) < 0.01) $cashAnalysisSummary['matched']++;
-    elseif ($variance < 0) $cashAnalysisSummary['short']++;
-    else $cashAnalysisSummary['over']++;
+// Reconcile a cashier's cumulative submissions once against their daily posted cash.
+$cashGroups = []; $displayHistory = []; $cashSubmissionCount = 0;
+foreach ($analysis_history as $row) {
+    if ($row['payment_mode'] !== 'cash') { $row['submission_count'] = 1; $row['submissions'] = []; $displayHistory[] = $row; continue; }
+    $cashSubmissionCount++;
+    $key = $row['church_id'].':'.$row['cashier_id'].':'.$row['analysis_date'];
+    if (!isset($cashGroups[$key])) {
+        $cashGroups[$key] = $row; $cashGroups[$key]['submission_count'] = 0; $cashGroups[$key]['submissions'] = [];
+        $cashGroups[$key]['denomination_total'] = 0; $cashGroups[$key]['notes_total'] = 0; $cashGroups[$key]['coins_total'] = 0; $cashGroups[$key]['counts'] = [];
+    }
+    $cashGroups[$key]['submission_count']++;
+    foreach (['denomination_total','notes_total','coins_total'] as $field) $cashGroups[$key][$field] += (float)$row[$field];
+    $counts = json_decode((string)($row['denomination_data'] ?? ''), true); $counts = is_array($counts) ? $counts : [];
+    foreach ($counts as $label => $quantity) $cashGroups[$key]['counts'][$label] = ($cashGroups[$key]['counts'][$label] ?? 0) + max(0, (int)$quantity);
+    $cashGroups[$key]['submissions'][] = ['id'=>(int)$row['id'], 'created_at'=>$row['created_at'], 'denominations'=>$counts, 'total'=>(float)$row['denomination_total']];
+    if ($row['updated_at'] > $cashGroups[$key]['updated_at']) $cashGroups[$key]['updated_at'] = $row['updated_at'];
 }
+$cashAnalysisSummary = ['submissions' => $cashSubmissionCount, 'matched' => 0, 'short' => 0, 'over' => 0, 'variance' => 0.0];
+foreach ($cashGroups as $group) {
+    $group['denomination_data'] = json_encode($group['counts']);
+    $variance = (float)$group['denomination_total'] - (float)$group['posted_cash_total'];
+    $cashAnalysisSummary['variance'] += $variance;
+    if (abs($variance) < 0.01) $cashAnalysisSummary['matched']++; elseif ($variance < 0) $cashAnalysisSummary['short']++; else $cashAnalysisSummary['over']++;
+    $displayHistory[] = $group;
+}
+usort($displayHistory, static function ($a, $b) { return strcmp($b['analysis_date'], $a['analysis_date']) ?: strcasecmp($a['cashier_name'], $b['cashier_name']) ?: strcmp($a['payment_mode'], $b['payment_mode']); });
 
 $cashDenominationMatrix = [
     'cashiers' => [],
@@ -386,9 +395,11 @@ foreach ($analysis_history as $analysisRow) {
             'name' => (string) $analysisRow['cashier_name'],
             'counts' => array_fill_keys(array_keys($cashDenominationMatrix['rows']), 0),
             'quantity' => 0,
+            'submissions' => 0,
             'amount' => 0.0,
         ];
     }
+    $cashDenominationMatrix['cashiers'][$cashierId]['submissions']++;
     $counts = json_decode((string) ($analysisRow['denomination_data'] ?? ''), true);
     $counts = is_array($counts) ? $counts : [];
     foreach ($denominations as $denomination) {
@@ -661,19 +672,20 @@ ob_start();
             <div class="stats-review-kpi"><span>Short</span><strong class="text-danger"><?= $cashAnalysisSummary['short'] ?></strong></div>
             <div class="stats-review-kpi"><span>Over</span><strong class="text-warning"><?= $cashAnalysisSummary['over'] ?></strong></div>
         </div>
+        <?php endif; ?>
         <section class="stats-denomination-matrix" aria-labelledby="cashDenominationMatrixHeading">
             <div class="stats-section-heading">
                 <div><h2 id="cashDenominationMatrixHeading">Denomination totals by cashier</h2><p>Quantities are combined across each cashier's cash submissions for <?= htmlspecialchars($date_range_label) ?>.</p></div>
             </div>
             <div class="stats-table-wrap">
                 <table class="table table-sm stats-table">
-                    <thead><tr><th>Denomination</th><?php foreach ($cashDenominationMatrix['cashiers'] as $cashier): ?><th class="text-right"><?= htmlspecialchars($cashier['name']) ?></th><?php endforeach; ?><th class="text-right">Total</th><th class="text-right">Amount</th></tr></thead>
+                    <thead><tr><th>Denomination</th><?php foreach ($cashDenominationMatrix['cashiers'] as $cashier): ?><th class="text-right"><?= htmlspecialchars($cashier['name']) ?><br><small><?= number_format($cashier['submissions']) ?> submissions</small></th><?php endforeach; ?><th class="text-right">Total</th><th class="text-right">Amount</th></tr></thead>
                     <tbody>
                     <?php if (!$cashDenominationMatrix['cashiers']): ?>
                     <tr><td colspan="<?= count($cashDenominationMatrix['cashiers']) + 3 ?>" class="stats-empty">No cash denomination submissions for this date range.</td></tr>
                     <?php else: foreach ($cashDenominationMatrix['rows'] as $label => $matrixRow): ?>
                     <tr>
-                        <td class="denomination-value">₵<?= number_format($matrixRow['value'], 2) ?></td>
+                        <td class="denomination-value"><?= htmlspecialchars($label) ?></td>
                         <?php foreach ($cashDenominationMatrix['cashiers'] as $cashier): ?><td class="cashier-count"><?= number_format($cashier['counts'][$label]) ?></td><?php endforeach; ?>
                         <td class="cashier-count font-weight-bold"><?= number_format($matrixRow['total_quantity']) ?></td>
                         <td class="cashier-count matrix-total">₵<?= number_format($matrixRow['amount'], 2) ?></td>
@@ -686,14 +698,13 @@ ob_start();
                 </table>
             </div>
         </section>
-        <?php endif; ?>
         <div class="stats-table-wrap">
             <table class="table table-sm stats-table stats-review-table">
-                <thead><tr><th>Date</th><th>Cashier</th><th>Mode</th><th class="text-right">Notes</th><th class="text-right">Coins</th><th class="text-right">Counted total</th><th class="text-right">Posted cash</th><th class="text-right">Difference</th><th>Reconciliation</th><th>Updated</th><th>Denominations</th></tr></thead>
+                <thead><tr><th>Date</th><th>Cashier</th><th>Mode</th><th>Submissions</th><th class="text-right">Notes</th><th class="text-right">Coins</th><th class="text-right">Counted total</th><th class="text-right">Posted cash</th><th class="text-right">Difference</th><th>Reconciliation</th><th>Updated</th><th>Denominations</th></tr></thead>
                 <tbody>
-                <?php if (!$analysis_history): ?>
-                <tr><td colspan="11" class="stats-empty">No cashier analysis submissions in this date range.</td></tr>
-                <?php else: foreach ($analysis_history as $history):
+                <?php if (!$displayHistory): ?>
+                <tr><td colspan="12" class="stats-empty">No cashier analysis submissions in this date range.</td></tr>
+                <?php else: foreach ($displayHistory as $history):
                     $isCashAnalysis = $history['payment_mode'] === 'cash';
                     $historyTotal = $isCashAnalysis ? (float) $history['denomination_total'] : (float) $history['cheque_total'];
                     $postedCashTotal = (float) ($history['posted_cash_total'] ?? 0);
@@ -706,6 +717,7 @@ ob_start();
                     <td class="text-nowrap"><?= htmlspecialchars(date('j M Y', strtotime($history['analysis_date']))) ?></td>
                     <td class="font-weight-bold"><?= htmlspecialchars($history['cashier_name']) ?></td>
                     <td><?= htmlspecialchars(ucfirst($history['payment_mode'])) ?><small class="stats-method-state"><?= htmlspecialchars(ucfirst($history['status'])) ?></small></td>
+                    <td><?= $isCashAnalysis ? number_format($history['submission_count']) : '-' ?></td>
                     <td class="text-right stats-amount"><?= $isCashAnalysis ? '₵' . number_format((float) $history['notes_total'], 2) : '-' ?></td>
                     <td class="text-right stats-amount"><?= $isCashAnalysis ? '₵' . number_format((float) $history['coins_total'], 2) : '-' ?></td>
                     <td class="text-right font-weight-bold stats-amount">₵<?= number_format($historyTotal, 2) ?></td>
@@ -713,7 +725,7 @@ ob_start();
                     <td class="text-right stats-amount <?= $isCashAnalysis && abs($cashDifference) >= 0.01 ? ($cashDifference < 0 ? 'stats-variance--short' : 'stats-variance--over') : '' ?>"><?= $isCashAnalysis ? ($cashDifference > 0 ? '+' : '') . '₵' . number_format($cashDifference, 2) : '-' ?></td>
                     <td><span class="badge badge-<?= $reconciliationClass ?>"><?= $reconciliationLabel ?></span></td>
                     <td class="text-nowrap"><?= htmlspecialchars(date('j M Y H:i', strtotime($history['updated_at']))) ?></td>
-                    <td><?php if ($isCashAnalysis && $denominationCounts): ?><button type="button" class="btn btn-sm btn-outline-primary stats-count-button" data-toggle="modal" data-target="#cashDenominationModal" data-cashier="<?= htmlspecialchars($history['cashier_name'], ENT_QUOTES, 'UTF-8') ?>" data-date="<?= htmlspecialchars(date('j M Y', strtotime($history['analysis_date'])), ENT_QUOTES, 'UTF-8') ?>" data-notes-total="<?= htmlspecialchars((string) $history['notes_total'], ENT_QUOTES, 'UTF-8') ?>" data-coins-total="<?= htmlspecialchars((string) $history['coins_total'], ENT_QUOTES, 'UTF-8') ?>" data-cash-total="<?= htmlspecialchars((string) $history['denomination_total'], ENT_QUOTES, 'UTF-8') ?>" data-denominations="<?= htmlspecialchars(json_encode($denominationCounts), ENT_QUOTES, 'UTF-8') ?>"><i class="fas fa-list-ul mr-1"></i>View counts</button><?php else: ?>-<?php endif; ?></td>
+                    <td><?php if ($isCashAnalysis && $denominationCounts): ?><button type="button" class="btn btn-sm btn-outline-primary stats-count-button" data-toggle="modal" data-target="#cashDenominationModal" data-cashier="<?= htmlspecialchars($history['cashier_name'], ENT_QUOTES, 'UTF-8') ?>" data-date="<?= htmlspecialchars(date('j M Y', strtotime($history['analysis_date'])), ENT_QUOTES, 'UTF-8') ?>" data-notes-total="<?= htmlspecialchars((string) $history['notes_total'], ENT_QUOTES, 'UTF-8') ?>" data-coins-total="<?= htmlspecialchars((string) $history['coins_total'], ENT_QUOTES, 'UTF-8') ?>" data-cash-total="<?= htmlspecialchars((string) $history['denomination_total'], ENT_QUOTES, 'UTF-8') ?>" data-denominations="<?= htmlspecialchars(json_encode($denominationCounts), ENT_QUOTES, 'UTF-8') ?>" data-submissions="<?= htmlspecialchars(json_encode($history['submissions']), ENT_QUOTES, 'UTF-8') ?>"><i class="fas fa-list-ul mr-1"></i>View submissions</button><?php else: ?>-<?php endif; ?></td>
                 </tr>
                 <?php endforeach; endif; ?>
                 </tbody>
@@ -729,6 +741,7 @@ ob_start();
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
+                <p class="text-muted">Cumulative denomination summary</p>
                 <div class="stats-count-summary">
                     <div><span>Notes total</span><strong id="cashCountNotesTotal">₵0.00</strong></div>
                     <div><span>Coins total</span><strong id="cashCountCoinsTotal">₵0.00</strong></div>
@@ -741,6 +754,7 @@ ob_start();
                         <tfoot><tr><th colspan="2">Total counted</th><th class="text-right amount-cell" id="cashDenominationTableTotal">₵0.00</th></tr></tfoot>
                     </table>
                 </div>
+                <h6 class="font-weight-bold mt-4">Individual submissions</h6><div id="cashIndividualSubmissions"></div>
             </div>
         </div>
     </div>
@@ -780,7 +794,7 @@ ob_start();
                          <!-- Cash Denomination Analysis -->
                          <div id="cashAnalysis" class="payment-method-content">
                            <div class="alert alert-info">
-                             <i class="fas fa-info-circle mr-2"></i>Enter the breakdown of cash denominations received.
+                             <i class="fas fa-info-circle mr-2"></i>Enter denominations for this submission only. Each submission is added to your daily total.
                            </div>
                            <div class="row">
                              <?php
@@ -803,7 +817,7 @@ ob_start();
                                      <?php foreach ($col as $d): $label = $d['label']; ?>
                                          <tr>
                                              <td><?= htmlspecialchars($label) ?></td>
-                                             <td class="text-center"><input type="number" min="0" name="denom[<?= htmlspecialchars($label) ?>]" class="form-control form-control-sm denom-qty text-center" style="width:60px;display:inline-block;" value="<?= isset($entry[$label]) ? $entry[$label] : '' ?>" /></td>
+                                             <td class="text-center"><input type="number" min="0" name="denom[<?= htmlspecialchars($label) ?>]" class="form-control form-control-sm denom-qty text-center" style="width:60px;display:inline-block;" value="" /></td>
                                              <td class="text-right">₵<span class="denom-value" data-label="<?= htmlspecialchars($label) ?>">0.00</span></td>
                                          </tr>
                                      <?php endforeach; ?>
@@ -971,11 +985,12 @@ function updateDenomTotals() {
         echo "expected = " . floatval($analysis_cash_total) . ";";
         ?>
         totalCell.parentElement.classList.remove('bg-danger','bg-warning','bg-success','text-white','text-dark');
-        if (Math.abs(total-expected) < 0.01) {
+        const cumulative = total + <?= json_encode(array_sum(array_map(static function ($r) use ($date, $current_user_id) { return $r['payment_mode'] === 'cash' && $r['analysis_date'] === $date && (int)$r['cashier_id'] === $current_user_id ? (float)$r['denomination_total'] : 0; }, $analysis_history))) ?>;
+        if (Math.abs(cumulative-expected) < 0.01) {
             totalCell.parentElement.classList.add('bg-success','text-white');
-        } else if (total < expected) {
+        } else if (cumulative < expected) {
             totalCell.parentElement.classList.add('bg-danger','text-white');
-        } else if (total > expected) {
+        } else if (cumulative > expected) {
             totalCell.parentElement.classList.add('bg-warning','text-dark');
         }
     }
@@ -1036,6 +1051,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
+    const cashSubmissionToken = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
     // Save Analysis Button Handler
     $('#saveAnalysisBtn').on('click', function() {
         const btn = $(this);
@@ -1055,6 +1071,7 @@ document.addEventListener('DOMContentLoaded', function() {
         formData.append('payment_mode', selectedMode);
         
         if (selectedMode === 'cash') {
+            formData.append('submission_token', cashSubmissionToken);
             // Collect denomination data
             $('.denom-qty').each(function() {
                 const name = $(this).attr('name');
@@ -1161,6 +1178,17 @@ document.addEventListener('DOMContentLoaded', function() {
         $('#cashCountCoinsTotal').text(formatCurrency(trigger.getAttribute('data-coins-total')));
         $('#cashCountGrandTotal').text(formatCurrency(trigger.getAttribute('data-cash-total')));
         $('#cashDenominationTableTotal').text(formatCurrency(calculatedTotal));
+        let submissions = [];
+        try { submissions = JSON.parse(trigger.getAttribute('data-submissions') || '[]'); } catch (error) {}
+        const $list = $('#cashIndividualSubmissions').empty();
+        submissions.forEach(function (submission, index) {
+            const $card = $('<div class="border rounded p-2 mb-2">');
+            $card.append($('<strong>').text('Submission ' + (index + 1) + ' - ' + (submission.created_at || '') + ' - ' + formatCurrency(submission.total)));
+            const $table = $('<table class="table table-sm mb-0"><thead><tr><th>Denomination</th><th class="text-right">Quantity</th><th class="text-right">Amount</th></tr></thead><tbody></tbody></table>');
+            denomData.forEach(function (denom) { const quantity = Math.max(0, parseInt((submission.denominations || {})[denom.label], 10) || 0); if (!quantity) return; const $row = $('<tr>'); $row.append($('<td>').text(denom.label), $('<td class="text-right">').text(quantity), $('<td class="text-right">').text(formatCurrency(quantity * Number(denom.value)))); $table.find('tbody').append($row); });
+            $card.append($table); $list.append($card);
+        });
+
     });
 });
 </script>

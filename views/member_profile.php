@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/../helpers/member_extended_details.php';
 require_once __DIR__ . '/../includes/member_auth.php';
 require_once __DIR__ . '/../helpers/spouse_link_helper.php';
 require_once __DIR__ . '/../helpers/permissions_v2.php';
@@ -109,11 +110,14 @@ if (!$member) {
     exit;
 }
 
+$extendedProfile = member_extended_get($conn, $member_id);
 $full_name = trim(implode(' ', array_filter([
     (string) ($member['first_name'] ?? ''),
     (string) ($member['middle_name'] ?? ''),
     (string) ($member['last_name'] ?? ''),
 ])));
+
+if ($extendedProfile['titles']) $full_name = implode(' ', $extendedProfile['titles']).' '.$full_name;
 
 $age_label = $format_member_age($member['dob'] ?? null);
 
@@ -206,6 +210,7 @@ $has_spouse_reference = ($spouse_full_name !== '' || $spouse_crn !== '');
 
 ob_start();
 ?>
+<?php require __DIR__.'/partials/member_extended_display.php'; ?>
 <div class="card card-primary card-outline">
     <div class="card-body">
         <?php if ($relationship_feedback !== ''): ?>

@@ -1,5 +1,6 @@
 <?php
 //if (session_status() === PHP_SESSION_NONE) session_start();
+require_once __DIR__.'/../helpers/member_extended_details.php';
 require_once __DIR__.'/../config/config.php';
 require_once __DIR__.'/../helpers/auth.php';
 require_once __DIR__.'/../helpers/permissions_v2.php';
@@ -106,6 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach (['first_name', 'middle_name', 'last_name', 'crn', 'phone', 'email', 'class_id', 'church_id'] as $postedField) {
         $member[$postedField] = ${$postedField};
     }
+    if (!$error) { try { member_extended_input($_POST); } catch (RuntimeException $e) { $error = $e->getMessage(); } }
     $transferError = member_transfer_origin_validation_error($transferOrigin);
     // Validate required fields
     if ($error) {
@@ -143,6 +145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (!$error) {
                 try {
+                    $newPhotoPath = null;
+                    $photo = member_photo_prepare($_FILES['photo'] ?? null, '', (string)($member['photo'] ?? ''), $newPhotoPath);
                     $conn->begin_transaction();
                     $stmt = $conn->prepare('UPDATE members SET first_name=?, middle_name=?, last_name=?, crn=?, phone=?, email=?, class_id=?, church_id=?, transfer_from_other_chapel=?, transfer_diocese=?, transfer_circuit=?, transfer_society=?, removal_note_provided=?, superintendent_name=? WHERE id=?');
                     $stmt->bind_param('ssssssiiisssisi', $first_name, $middle_name, $last_name, $crn, $phone, $email, $class_id, $church_id, $transfer_from_other_chapel, $transfer_diocese, $transfer_circuit, $transfer_society, $removal_note_provided, $superintendent_name, $id);
@@ -150,6 +154,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         throw new RuntimeException($stmt->error ?: 'Unable to update the member.');
                     }
                     $stmt->close();
+                    $photoStmt = $conn->prepare('UPDATE members SET photo=? WHERE id=?'); $photoStmt->bind_param('si', $photo, $id); $photoStmt->execute(); $photoStmt->close();
+                    member_extended_save($conn, (int) $id, member_extended_input($_POST));
                     role_of_serving_replace_member_assignments($conn, (int) $id, $selectedRoleIds);
                     $roleAccessService = new RoleOfServingAccessService($conn);
                     $roleAccessService->syncMember((int) $id, (int) ($_SESSION['user_id'] ?? 0), 'Authorized registration form updated Roles of Serving.');
@@ -157,6 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $success = 'Member updated. (Notification would be sent here)';
                 } catch (Throwable $e) {
                     $conn->rollback();
+                    if (!empty($newPhotoPath)) @unlink($newPhotoPath);
                     $error = is_bible_class_capacity_error($e->getMessage())
                         ? ('Member update blocked: ' . bible_class_capacity_error_message())
                         : $e->getMessage();
@@ -190,6 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     $newMemberId = (int) $stmt->insert_id;
                     $stmt->close();
+                    member_extended_save($conn, $newMemberId, member_extended_input($_POST));
                     role_of_serving_replace_member_assignments($conn, $newMemberId, $selectedRoleIds);
                     if ($duplicate_matches) {
                         $duplicateService->recordMatches(
@@ -200,6 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $conn->commit();
                 } catch (Throwable $e) {
                     $conn->rollback();
+                    if (!empty($newPhotoPath)) @unlink($newPhotoPath);
                     $error = is_bible_class_capacity_error($e->getMessage())
                         ? ('Member creation blocked: ' . bible_class_capacity_error_message())
                         : $e->getMessage();
@@ -269,8 +278,13 @@ ob_start();
                     </script>
                 <?php endif; ?>
                 <?php if (!$success): ?>
-                <form method="post" autocomplete="off">
+                <form method="post" enctype="multipart/form-data" autocomplete="off" data-existing-member-photo="<?= member_photo_exists((string)($member['photo'] ?? '')) ? '1' : '0' ?>">
                     <?= csrf_input() ?>
+                    <?php if ($editing): ?>
+                    <div class="form-group"><label for="photo">Picture <span class="text-danger">*</span></label><?php if (member_photo_exists((string)($member['photo'] ?? ''))): ?><div><img src="<?= htmlspecialchars(BASE_URL.'/uploads/members/'.rawurlencode($member['photo']), ENT_QUOTES, 'UTF-8') ?>" alt="Current member picture" style="max-height:70px;max-width:100%"></div><?php endif; ?><input type="file" class="form-control-file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"><small class="form-text text-muted">JPEG, PNG or WebP, up to 5 MB.</small></div>
+                    <?php endif; ?>
+
+                    <?php $extendedMemberId = ($editing ? (int) $id : 0); $extendedSection = 'titles'; require __DIR__.'/partials/member_extended_fields.php'; ?>
                     <div class="form-row">
                         <div class="form-group col-md-4">
                             <label for="first_name">First Name <span class="text-danger">*</span></label>
@@ -285,6 +299,7 @@ ob_start();
                             <input type="text" class="form-control" name="last_name" id="last_name" value="<?=htmlspecialchars($member['last_name'])?>" required>
                         </div>
                     </div>
+                    <?php $extendedSection = 'nationality'; require __DIR__.'/partials/member_extended_fields.php'; ?>
                     <div class="form-row">
                         <div class="form-group col-md-6">
                             <label for="phone">Phone <span class="text-danger">*</span></label>
@@ -352,6 +367,7 @@ ob_start();
                             </div>
                         </div>
                     </div>
+                    <?php $extendedSection = 'education'; require __DIR__.'/partials/member_extended_fields.php'; ?>
                     <?php if ($duplicate_matches): ?>
                     <div class="alert alert-warning"><strong>Possible duplicate found:</strong><ul class="mb-0">
                     <?php foreach ($duplicate_matches as $match): ?><li><?= htmlspecialchars($match['display_name']) ?> — <?= htmlspecialchars($match['identifier']) ?> (<?= htmlspecialchars(implode(', ', $match['match_rules'])) ?>)</li><?php endforeach; ?>

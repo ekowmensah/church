@@ -3,6 +3,8 @@ require_once __DIR__.'/../config/config.php';
 require_once __DIR__.'/../helpers/auth.php';
 require_once __DIR__.'/../helpers/permissions_v2.php';
 require_once __DIR__.'/../helpers/csrf.php';
+require_once __DIR__.'/../helpers/directory_person_filters.php';
+require_once __DIR__.'/../services/UnifiedAttendanceReportService.php';
 
 // Only allow logged-in users
 if (!is_logged_in()) {
@@ -30,6 +32,8 @@ $can_add = $is_super_admin || has_permission('create_sunday_school');
 $can_edit = $is_super_admin || has_permission('edit_sunday_school');
 $can_delete = $is_super_admin || has_permission('delete_sundayschool');
 $can_view = true; // Already validated above
+
+[$directoryFilters, $directoryFilterError] = directory_person_filters($_GET, true);
 
 // Build WHERE clause with filters
 $where_conditions = ['ss.is_duplicate_archived = 0'];
@@ -75,6 +79,9 @@ if (!empty($_GET['status_filter'])) {
         $where_conditions[] = "ss.transferred_at IS NOT NULL AND ss.transferred_at != ''";
     }
 }
+
+if ($directoryFilterError !== '') $where_conditions[] = '1 = 0';
+else directory_person_apply($directoryFilters, 'ss', true, $where_conditions, $params, $param_types);
 
 // Build the WHERE clause
 $where_clause = !empty($where_conditions) ? 'WHERE ' . implode(' AND ', $where_conditions) : '';
@@ -221,13 +228,13 @@ ob_start();
         <!-- Search and Filter Section -->
         <div class="filter-section">
             <h5 class="mb-4">
-                <button class="btn btn-link p-0 text-dark font-weight-bold" type="button" data-toggle="collapse" data-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse" style="text-decoration: none;">
+                <button class="btn btn-link p-0 text-dark font-weight-bold" type="button" data-toggle="collapse" data-target="#filterCollapse" aria-expanded="<?= !empty($_GET) ? 'true' : 'false' ?>" aria-controls="filterCollapse" style="text-decoration: none;">
                     <i class="fas fa-filter mr-2"></i>Search & Filter Options
                     <i class="fas fa-chevron-down ml-2 text-muted" id="filterToggleIcon"></i>
                 </button>
             </h5>
             
-            <div class="collapse" id="filterCollapse">
+            <div class="collapse <?= !empty($_GET) ? 'show' : '' ?>" id="filterCollapse">
                 <form method="get" class="mb-4">
                     <div class="row">
                         <div class="col-md-3 mb-3">
@@ -292,17 +299,10 @@ ob_start();
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-1 mb-3 d-flex align-items-end">
-                            <button type="submit" class="btn btn-primary btn-block">
-                                <i class="fas fa-search"></i>
-                            </button>
-                        </div>
-                        <div class="col-md-1 mb-3 d-flex align-items-end">
-                            <a href="sundayschool_list.php" class="btn btn-secondary btn-block" title="Clear Filters">
-                                <i class="fas fa-times"></i>
-                            </a>
-                        </div>
                     </div>
+                <?php $directoryStudentFilters = true; require __DIR__.'/partials/directory_person_filters.php'; ?>
+                    <?php if ($directoryFilterError !== ''): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($directoryFilterError, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
+                    <div class="mb-3"><button type="submit" class="btn btn-primary">Apply filters</button> <a href="sundayschool_list.php" class="btn btn-secondary">Reset</a></div>
                 </form>
             </div>
         </div>

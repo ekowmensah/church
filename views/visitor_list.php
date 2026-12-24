@@ -34,6 +34,21 @@ $can_convert = $is_super_admin || has_permission('convert_visitor') || has_permi
 $can_follow_up = $is_super_admin || has_permission('manage_visitor_follow_up');
 $can_view = true; // Already validated above
 
+// Filter by visit date, with inclusive and independently optional bounds.
+$visitDateFrom = is_string($_GET['from_date'] ?? '') ? trim($_GET['from_date'] ?? '') : '';
+$visitDateTo = is_string($_GET['to_date'] ?? '') ? trim($_GET['to_date'] ?? '') : '';
+$dateFilterError = '';
+$validVisitDate = static function ($value) {
+    if ($value === '') return true;
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+    return $date && $date->format('Y-m-d') === $value;
+};
+if (!$validVisitDate($visitDateFrom) || !$validVisitDate($visitDateTo)) {
+    $dateFilterError = 'Enter valid visit dates.';
+} elseif ($visitDateFrom !== '' && $visitDateTo !== '' && $visitDateFrom > $visitDateTo) {
+    $dateFilterError = 'The start date must be on or before the end date.';
+}
+
 // Add church-scoped invitation and retained conversion details.
 $visitor_sql = "SELECT v.*, invited.crn AS invited_crn,
                        CONCAT(invited.last_name, ' ', invited.first_name, ' ', invited.middle_name) AS invited_name,
@@ -58,6 +73,42 @@ if (!$is_super_admin) {
         $visitor_sql .= ' AND 1 = 0';
     }
 }
+// Populate choices from the same church-scoped visitor set, including former inviters.
+$scopeSql = 'v.is_duplicate_archived = 0';
+$scopeTypes = $visitor_types; $scopeParams = $visitor_params;
+if (!$is_super_admin) {
+    $scopeSql .= !empty($visitorChurchIds) ? ' AND v.church_id IN (' . implode(',', array_fill(0, count($visitorChurchIds), '?')) . ')' : ' AND 1 = 0';
+}
+$optionStmt = $conn->prepare("SELECT DISTINCT invited.id, invited.crn, TRIM(CONCAT_WS(' ', invited.first_name, invited.middle_name, invited.last_name)) AS name FROM visitors v JOIN members invited ON invited.id = v.invited_by WHERE {$scopeSql} ORDER BY name, invited.crn");
+if ($scopeTypes !== '') $optionStmt->bind_param($scopeTypes, ...$scopeParams);
+$optionStmt->execute(); $inviterOptions = $optionStmt->get_result()->fetch_all(MYSQLI_ASSOC); $optionStmt->close();
+$optionStmt = $conn->prepare("SELECT DISTINCT church.id, church.name FROM visitors v JOIN churches church ON church.id = v.church_id WHERE {$scopeSql} ORDER BY church.name, church.id");
+if ($scopeTypes !== '') $optionStmt->bind_param($scopeTypes, ...$scopeParams);
+$optionStmt->execute(); $churchOptions = $optionStmt->get_result()->fetch_all(MYSQLI_ASSOC); $optionStmt->close();
+$readFilter = static function (string $key): string { return is_string($_GET[$key] ?? '') ? trim($_GET[$key] ?? '') : ''; };
+$filters = [];
+foreach (['church_id', 'invited_by', 'gender', 'marital_status', 'want_member', 'conversion_status', 'follow_up_status', 'region', 'home_town', 'occupation', 'purpose'] as $key) $filters[$key] = $readFilter($key);
+$allowedFilters = [
+    'gender' => ['Male', 'Female'], 'marital_status' => ['Single', 'Married', 'Divorced', 'Widowed'],
+    'want_member' => ['Yes', 'No'], 'conversion_status' => ['visitor', 'registered'],
+    'follow_up_status' => ['not_started', 'contacted', 'in_progress', 'completed', 'unreachable', 'declined'],
+];
+foreach ($allowedFilters as $key => $options) if ($filters[$key] !== '' && !in_array($filters[$key], $options, true)) $dateFilterError = 'Choose a valid filter option.';
+if ($filters['church_id'] !== '' && (!ctype_digit($filters['church_id']) || (int)$filters['church_id'] < 1)) $dateFilterError = 'Choose a valid church.';
+if ($filters['invited_by'] !== '' && $filters['invited_by'] !== 'none' && (!ctype_digit($filters['invited_by']) || (int)$filters['invited_by'] < 1)) $dateFilterError = 'Choose a valid inviting member.';
+foreach (['region', 'home_town', 'occupation', 'purpose'] as $key) if (mb_strlen($filters[$key]) > 150) $dateFilterError = 'Filter text must be 150 characters or fewer.';
+if ($dateFilterError !== '') {
+    $visitor_sql .= ' AND 1 = 0';
+} else {
+    if ($visitDateFrom !== '') { $visitor_sql .= ' AND v.visit_date >= ?'; $visitor_types .= 's'; $visitor_params[] = $visitDateFrom; }
+    if ($visitDateTo !== '') { $visitor_sql .= ' AND v.visit_date <= ?'; $visitor_types .= 's'; $visitor_params[] = $visitDateTo; }
+    if ($filters['church_id'] !== '') { $visitor_sql .= ' AND v.church_id = ?'; $visitor_types .= 'i'; $visitor_params[] = (int)$filters['church_id']; }
+    if ($filters['invited_by'] === 'none') $visitor_sql .= ' AND v.invited_by IS NULL';
+    elseif ($filters['invited_by'] !== '') { $visitor_sql .= ' AND v.invited_by = ?'; $visitor_types .= 'i'; $visitor_params[] = (int)$filters['invited_by']; }
+    foreach (array_keys($allowedFilters) as $key) if ($filters[$key] !== '') { $visitor_sql .= ' AND v.' . $key . ' = ?'; $visitor_types .= 's'; $visitor_params[] = $filters[$key]; }
+    foreach (['region', 'home_town', 'occupation', 'purpose'] as $key) if ($filters[$key] !== '') { $visitor_sql .= " AND v.$key LIKE CONCAT('%', ?, '%')"; $visitor_types .= 's'; $visitor_params[] = $filters[$key]; }
+
+}
 $visitor_sql .= ' ORDER BY v.visit_date DESC, v.id DESC';
 $visitor_stmt = $conn->prepare($visitor_sql);
 if ($visitor_types !== '') $visitor_stmt->bind_param($visitor_types, ...$visitor_params);
@@ -81,6 +132,7 @@ $(function(){
     order: [[6, 'desc']],
     language: { search: "<i class='fas fa-search mr-1'></i> Search:" }
   });
+  if ($.fn.select2) $('#filter_invited_by').select2({width: '100%', placeholder: 'All inviting members'});
   $('[data-toggle="tooltip"]').tooltip();
 });
 </script>
@@ -93,6 +145,21 @@ $(function(){
     <a href="visitor_form.php" class="btn btn-primary shadow-sm <?= !$can_add ? 'disabled' : '' ?>"><i class="fas fa-plus mr-1"></i> Add Visitor</a>
     <button type="button" class="btn btn-success ml-2" id="bulkSmsBtn"><i class="fas fa-sms mr-1"></i> Bulk SMS</button>
   </div>
+  <div class="card shadow-sm mb-3"><div class="card-body">
+    <form method="get" class="form-row align-items-end" aria-label="Filter visitors">
+      <div class="form-group col-sm-4 col-lg-3"><label for="from_date">Visit date from</label><input type="date" class="form-control" id="from_date" name="from_date" value="<?= htmlspecialchars($visitDateFrom, ENT_QUOTES, 'UTF-8') ?>"></div>
+      <div class="form-group col-sm-4 col-lg-3"><label for="to_date">Visit date to</label><input type="date" class="form-control" id="to_date" name="to_date" value="<?= htmlspecialchars($visitDateTo, ENT_QUOTES, 'UTF-8') ?>"></div>
+      <div class="form-group col-sm-4 col-lg-3"><label for="filter_church">Church</label><select class="form-control" id="filter_church" name="church_id"><option value="">All authorized churches</option><?php foreach ($churchOptions as $church): ?><option value="<?= (int)$church['id'] ?>" <?= $filters['church_id'] === (string)$church['id'] ? 'selected' : '' ?>><?= htmlspecialchars($church['name'], ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></div>
+      <div class="form-group col-sm-4 col-lg-3"><label for="filter_invited_by">Invited by</label><select class="form-control" id="filter_invited_by" name="invited_by"><option value="">All inviting members</option><option value="none" <?= $filters['invited_by'] === 'none' ? 'selected' : '' ?>>No inviting member recorded</option><?php foreach ($inviterOptions as $inviter): ?><option value="<?= (int)$inviter['id'] ?>" <?= $filters['invited_by'] === (string)$inviter['id'] ? 'selected' : '' ?>><?= htmlspecialchars($inviter['name'].' ('.($inviter['crn'] ?: 'No CRN').')', ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></div>
+      <?php $filterLabels = ['gender'=>'Gender', 'marital_status'=>'Marital status', 'want_member'=>'Wants to be a member', 'conversion_status'=>'Visitor status', 'follow_up_status'=>'Follow-up status']; foreach ($allowedFilters as $key => $options): ?>
+      <div class="form-group col-sm-6 col-lg-3"><label for="filter_<?= $key ?>"><?= htmlspecialchars($filterLabels[$key]) ?></label><select class="form-control" id="filter_<?= $key ?>" name="<?= $key ?>"><option value="">All</option><?php foreach ($options as $option): ?><option value="<?= htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>" <?= $filters[$key] === $option ? 'selected' : '' ?>><?= htmlspecialchars(ucwords(str_replace('_', ' ', $option)), ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></div>
+      <?php endforeach; foreach (['region'=>'Region', 'home_town'=>'Home town', 'occupation'=>'Occupation', 'purpose'=>'Purpose'] as $key => $label): ?>
+      <div class="form-group col-sm-6 col-lg-3"><label for="filter_<?= $key ?>"><?= htmlspecialchars($label) ?></label><input class="form-control" id="filter_<?= $key ?>" name="<?= $key ?>" maxlength="150" value="<?= htmlspecialchars($filters[$key], ENT_QUOTES, 'UTF-8') ?>" placeholder="Contains text"></div>
+      <?php endforeach; ?>
+      <div class="form-group col-12"><button type="submit" class="btn btn-primary"><i class="fas fa-filter mr-1" aria-hidden="true"></i>Filter</button> <a href="visitor_list.php" class="btn btn-outline-secondary">Clear</a></div>
+    </form>
+    <?php if ($dateFilterError !== ''): ?><div class="alert alert-danger mb-0" role="alert"><?= htmlspecialchars($dateFilterError, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
+  </div></div>
   <div class="card shadow-sm">
     <div class="card-body">
       <div class="table-responsive">
@@ -159,9 +226,7 @@ $(function(){
                   <?php endif; ?>
                 </td>
               </tr>
-            <?php endwhile; else: ?>
-              <tr><td colspan="10" class="text-center">No visitors found.</td></tr>
-            <?php endif; ?>
+            <?php endwhile; endif; ?>
           </tbody>
         </table>
       </div>

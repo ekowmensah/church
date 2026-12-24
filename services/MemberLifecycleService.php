@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../helpers/rbac_identity.php';
+require_once __DIR__ . '/../helpers/member_extended_details.php';
 
 final class MemberLifecycleService {
     private mysqli $conn;
@@ -90,6 +91,8 @@ final class MemberLifecycleService {
         }
 
         $payload = $this->normalizeProfilePayload($member, $input);
+        { $extended = member_extended_input($input); $payload['extended_nationality'] = $extended['nationality']; $payload['extended_titles'] = $extended['titles']; $payload['extended_education'] = $extended['education']; }
+        if (!member_photo_exists((string)($member['photo'] ?? '')) && empty($input['photo_data']) && (($files['photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK)) throw new RuntimeException('A member picture is required.');
         $stagedPhoto = $this->stageProfilePhoto($files['photo'] ?? null, (string) ($input['photo_data'] ?? ''));
         if ($stagedPhoto !== null) $payload['photo'] = $stagedPhoto;
 
@@ -234,7 +237,9 @@ final class MemberLifecycleService {
             if ((int) $member['church_id'] !== (int) $request['church_id']) {
                 throw new RuntimeException('The member changed church after submitting this request. Reject it and ask for a new submission.');
             }
-            if (json_encode($this->captureProfileSnapshot($member)) !== json_encode($original)) {
+            $currentSnapshot = $this->captureProfileSnapshot($member);
+            foreach (['extended_nationality', 'extended_titles', 'extended_education'] as $key) if (!array_key_exists($key, $original)) unset($currentSnapshot[$key]);
+            if (json_encode($currentSnapshot) !== json_encode($original)) {
                 throw new RuntimeException('The official profile changed after this request was submitted. Reject it and ask the member to review the newer profile.');
             }
 
@@ -468,6 +473,7 @@ final class MemberLifecycleService {
     }
 
     private function applyProfilePayload(int $memberId, int $churchId, array $payload): void {
+        if (array_key_exists('extended_nationality', $payload)) member_extended_save($this->conn, $memberId, ['nationality' => $payload['extended_nationality'], 'titles' => $payload['extended_titles'], 'education' => $payload['extended_education']]);
         if (str_starts_with((string) ($payload['photo'] ?? ''), 'pending/profile_')) {
             $pendingPath = __DIR__ . '/../uploads/members/' . $payload['photo'];
             $approvedName = 'member_' . bin2hex(random_bytes(16)) . '.' . pathinfo($pendingPath, PATHINFO_EXTENSION);
@@ -571,6 +577,8 @@ final class MemberLifecycleService {
         foreach (self::PROFILE_FIELDS as $field) $snapshot[$field] = $member[$field] ?? null;
         $snapshot['emergency_contacts'] = $this->getEmergencyContacts((int) $member['id']);
         $snapshot['organizations'] = $this->getOrganizationIds((int) $member['id']);
+        $extended = member_extended_get($this->conn, (int) $member['id']);
+        $snapshot['extended_nationality'] = $extended['nationality']; $snapshot['extended_titles'] = $extended['titles']; $snapshot['extended_education'] = $extended['education'];
         return $snapshot;
     }
 

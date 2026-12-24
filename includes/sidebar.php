@@ -19,6 +19,17 @@ $stmt->close();
 
 // Get user permissions
 $user_permissions = $is_super_admin ? null : array_values(array_filter(array_column(get_user_permissions(), 'name')));
+
+// Add publishing to the existing Communication group using the same permission as its page.
+$communicationUrl = 'views/church_communications.php';
+$communicationPresent = false;
+foreach ($menu['Communication'] ?? [] as $communicationItem) {
+  if (($communicationItem['url'] ?? '') === $communicationUrl) { $communicationPresent = true; break; }
+}
+if (!$communicationPresent) {
+  $menu['Communication'][] = ['url' => $communicationUrl, 'label' => 'Announcements & Notices', 'icon' => 'fas fa-bullhorn', 'permission_name' => 'edit_church'];
+}
+
 $hasCashReviewMenuItem = false;
 foreach ($menu as $items) {
   foreach ($items as $item) {
