@@ -518,5 +518,6 @@ $(document).ready(function() {
 <script src="<?php echo BASE_URL; ?>/assets/js/report-pagination.js"></script>
 <script src="<?php echo BASE_URL; ?>/assets/js/member-payment-drilldown.js"></script>
 <?php endif; ?>
+<script src="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/js/registration-profile-links.js"></script>
 </body>
 </html>

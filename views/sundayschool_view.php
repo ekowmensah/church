@@ -11,7 +11,8 @@ if (!is_logged_in()) {
 }
 
 // Permission check
-if (!has_permission('view_sundayschool_list')) {
+$isSuperAdmin = is_super_admin();
+if (!$isSuperAdmin && !has_permission('view_sundayschool_list')) {
     http_response_code(403);
     echo '<div class="alert alert-danger"><h4>403 Forbidden</h4><p>You do not have permission to access this page.</p></div>';
     exit;
@@ -23,6 +24,18 @@ if (!$id) {
     exit;
 }
 
+$actorChurchId = (int) ($_SESSION['church_id'] ?? 0);
+if (!$isSuperAdmin && $actorChurchId <= 0 && !empty($_SESSION['user_id'])) {
+    $actorStmt = $conn->prepare('SELECT church_id FROM users WHERE id=? LIMIT 1');
+    $actorStmt->bind_param('i', $_SESSION['user_id']);
+    $actorStmt->execute();
+    $actorChurchId = (int) ($actorStmt->get_result()->fetch_assoc()['church_id'] ?? 0);
+    $actorStmt->close();
+}
+if (!$isSuperAdmin && $actorChurchId <= 0) {
+    http_response_code(403);
+    exit('No authorized church is available.');
+}
 $stmt = $conn->prepare('SELECT ss.*, c.name as church_name, c.church_code, c.circuit_code, bc.name as class_name,
                         o.name as organization_name,
                         CASE 
@@ -61,8 +74,9 @@ $stmt = $conn->prepare('SELECT ss.*, c.name as church_name, c.church_code, c.cir
                         LEFT JOIN organizations o ON ss.organization = o.id
                         LEFT JOIN members fm ON ss.father_member_id = fm.id AND ss.father_is_member = "yes"
                         LEFT JOIN members mm ON ss.mother_member_id = mm.id AND ss.mother_is_member = "yes"
-                        WHERE ss.id = ? LIMIT 1');
-$stmt->bind_param('i', $id);
+                        WHERE ss.id = ?' . ($isSuperAdmin ? '' : ' AND ss.church_id = ?') . ' LIMIT 1');
+if ($isSuperAdmin) $stmt->bind_param('i', $id);
+else $stmt->bind_param('ii', $id, $actorChurchId);
 $stmt->execute();
 $result = $stmt->get_result();
 $child = $result->fetch_assoc();
