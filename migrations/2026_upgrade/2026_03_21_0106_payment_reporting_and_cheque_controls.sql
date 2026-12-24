@@ -10,10 +10,10 @@ ALTER TABLE payments
     ADD COLUMN IF NOT EXISTS cheque_verification_notes VARCHAR(255) NULL AFTER cheque_verified_at;
 
 ALTER TABLE payments
-    ADD INDEX idx_payments_reporting_period_label (reporting_period_label),
-    ADD INDEX idx_payments_payment_period (payment_period),
-    ADD INDEX idx_payments_cheque_verification (is_cheque_verified, cheque_verified_at),
-    ADD INDEX idx_payments_recorded_by_date (recorded_by, payment_date);
+    ADD INDEX IF NOT EXISTS idx_payments_reporting_period_label (reporting_period_label),
+    ADD INDEX IF NOT EXISTS idx_payments_payment_period (payment_period),
+    ADD INDEX IF NOT EXISTS idx_payments_cheque_verification (is_cheque_verified, cheque_verified_at),
+    ADD INDEX IF NOT EXISTS idx_payments_recorded_by_date (recorded_by, payment_date);
 
 UPDATE payments
 SET reporting_period_label = CASE

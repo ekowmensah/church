@@ -47,18 +47,70 @@ CREATE TABLE IF NOT EXISTS asset_movements (
     KEY idx_asset_movements_moved_at (moved_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-ALTER TABLE assets
-    ADD CONSTRAINT fk_assets_department
-        FOREIGN KEY (department_id) REFERENCES asset_departments(id)
-        ON DELETE SET NULL ON UPDATE CASCADE;
+SET @fk_assets_department_exists := (
+    SELECT COUNT(*)
+    FROM information_schema.TABLE_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'assets'
+      AND CONSTRAINT_NAME = 'fk_assets_department'
+      AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+);
+SET @sql_fk_assets_department := IF(
+    @fk_assets_department_exists = 0,
+    'ALTER TABLE assets ADD CONSTRAINT fk_assets_department FOREIGN KEY (department_id) REFERENCES asset_departments(id) ON DELETE SET NULL ON UPDATE CASCADE',
+    'SELECT 1'
+);
+PREPARE stmt_fk_assets_department FROM @sql_fk_assets_department;
+EXECUTE stmt_fk_assets_department;
+DEALLOCATE PREPARE stmt_fk_assets_department;
 
-ALTER TABLE asset_movements
-    ADD CONSTRAINT fk_asset_movements_asset
-        FOREIGN KEY (asset_id) REFERENCES assets(id)
-        ON DELETE CASCADE ON UPDATE CASCADE,
-    ADD CONSTRAINT fk_asset_movements_from_department
-        FOREIGN KEY (from_department_id) REFERENCES asset_departments(id)
-        ON DELETE SET NULL ON UPDATE CASCADE,
-    ADD CONSTRAINT fk_asset_movements_to_department
-        FOREIGN KEY (to_department_id) REFERENCES asset_departments(id)
-        ON DELETE SET NULL ON UPDATE CASCADE;
+SET @fk_asset_movements_asset_exists := (
+    SELECT COUNT(*)
+    FROM information_schema.TABLE_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'asset_movements'
+      AND CONSTRAINT_NAME = 'fk_asset_movements_asset'
+      AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+);
+SET @sql_fk_asset_movements_asset := IF(
+    @fk_asset_movements_asset_exists = 0,
+    'ALTER TABLE asset_movements ADD CONSTRAINT fk_asset_movements_asset FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE CASCADE ON UPDATE CASCADE',
+    'SELECT 1'
+);
+PREPARE stmt_fk_asset_movements_asset FROM @sql_fk_asset_movements_asset;
+EXECUTE stmt_fk_asset_movements_asset;
+DEALLOCATE PREPARE stmt_fk_asset_movements_asset;
+
+SET @fk_asset_movements_from_department_exists := (
+    SELECT COUNT(*)
+    FROM information_schema.TABLE_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'asset_movements'
+      AND CONSTRAINT_NAME = 'fk_asset_movements_from_department'
+      AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+);
+SET @sql_fk_asset_movements_from_department := IF(
+    @fk_asset_movements_from_department_exists = 0,
+    'ALTER TABLE asset_movements ADD CONSTRAINT fk_asset_movements_from_department FOREIGN KEY (from_department_id) REFERENCES asset_departments(id) ON DELETE SET NULL ON UPDATE CASCADE',
+    'SELECT 1'
+);
+PREPARE stmt_fk_asset_movements_from_department FROM @sql_fk_asset_movements_from_department;
+EXECUTE stmt_fk_asset_movements_from_department;
+DEALLOCATE PREPARE stmt_fk_asset_movements_from_department;
+
+SET @fk_asset_movements_to_department_exists := (
+    SELECT COUNT(*)
+    FROM information_schema.TABLE_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'asset_movements'
+      AND CONSTRAINT_NAME = 'fk_asset_movements_to_department'
+      AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+);
+SET @sql_fk_asset_movements_to_department := IF(
+    @fk_asset_movements_to_department_exists = 0,
+    'ALTER TABLE asset_movements ADD CONSTRAINT fk_asset_movements_to_department FOREIGN KEY (to_department_id) REFERENCES asset_departments(id) ON DELETE SET NULL ON UPDATE CASCADE',
+    'SELECT 1'
+);
+PREPARE stmt_fk_asset_movements_to_department FROM @sql_fk_asset_movements_to_department;
+EXECUTE stmt_fk_asset_movements_to_department;
+DEALLOCATE PREPARE stmt_fk_asset_movements_to_department;

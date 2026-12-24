@@ -18,9 +18,9 @@ WHERE er1.event_id IS NOT NULL
   AND er1.member_id IS NOT NULL;
 
 ALTER TABLE event_registrations
-    ADD UNIQUE KEY uq_event_registrations_event_member (event_id, member_id),
-    ADD INDEX idx_event_registrations_event_status (event_id, registration_status),
-    ADD INDEX idx_event_registrations_member_status (member_id, registration_status);
+    ADD UNIQUE KEY IF NOT EXISTS uq_event_registrations_event_member (event_id, member_id),
+    ADD INDEX IF NOT EXISTS idx_event_registrations_event_status (event_id, registration_status),
+    ADD INDEX IF NOT EXISTS idx_event_registrations_member_status (member_id, registration_status);
 
 CREATE OR REPLACE VIEW v_event_registration_summary AS
 SELECT

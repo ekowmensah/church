@@ -64,12 +64,36 @@ CREATE TABLE IF NOT EXISTS dashboard_notifications (
     KEY idx_dashboard_notifications_type (notification_type)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-ALTER TABLE chat_thread_members
-    ADD CONSTRAINT fk_chat_thread_members_thread
-        FOREIGN KEY (thread_id) REFERENCES chat_threads(id)
-        ON DELETE CASCADE ON UPDATE CASCADE;
+SET @fk_chat_thread_members_thread_exists := (
+    SELECT COUNT(*)
+    FROM information_schema.TABLE_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'chat_thread_members'
+      AND CONSTRAINT_NAME = 'fk_chat_thread_members_thread'
+      AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+);
+SET @sql_fk_chat_thread_members_thread := IF(
+    @fk_chat_thread_members_thread_exists = 0,
+    'ALTER TABLE chat_thread_members ADD CONSTRAINT fk_chat_thread_members_thread FOREIGN KEY (thread_id) REFERENCES chat_threads(id) ON DELETE CASCADE ON UPDATE CASCADE',
+    'SELECT 1'
+);
+PREPARE stmt_fk_chat_thread_members_thread FROM @sql_fk_chat_thread_members_thread;
+EXECUTE stmt_fk_chat_thread_members_thread;
+DEALLOCATE PREPARE stmt_fk_chat_thread_members_thread;
 
-ALTER TABLE chat_messages
-    ADD CONSTRAINT fk_chat_messages_thread
-        FOREIGN KEY (thread_id) REFERENCES chat_threads(id)
-        ON DELETE CASCADE ON UPDATE CASCADE;
+SET @fk_chat_messages_thread_exists := (
+    SELECT COUNT(*)
+    FROM information_schema.TABLE_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'chat_messages'
+      AND CONSTRAINT_NAME = 'fk_chat_messages_thread'
+      AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+);
+SET @sql_fk_chat_messages_thread := IF(
+    @fk_chat_messages_thread_exists = 0,
+    'ALTER TABLE chat_messages ADD CONSTRAINT fk_chat_messages_thread FOREIGN KEY (thread_id) REFERENCES chat_threads(id) ON DELETE CASCADE ON UPDATE CASCADE',
+    'SELECT 1'
+);
+PREPARE stmt_fk_chat_messages_thread FROM @sql_fk_chat_messages_thread;
+EXECUTE stmt_fk_chat_messages_thread;
+DEALLOCATE PREPARE stmt_fk_chat_messages_thread;

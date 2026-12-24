@@ -21,5 +21,5 @@ SET schedule_type = CASE WHEN is_recurring = 1 THEN 'recurring' ELSE 'one_time' 
 WHERE schedule_type IS NOT NULL;
 
 ALTER TABLE attendance_sessions
-    ADD INDEX idx_attendance_sessions_scope_date (attendance_scope, scope_id, service_date),
-    ADD INDEX idx_attendance_sessions_schedule (schedule_type, frequency);
+    ADD INDEX IF NOT EXISTS idx_attendance_sessions_scope_date (attendance_scope, scope_id, service_date),
+    ADD INDEX IF NOT EXISTS idx_attendance_sessions_schedule (schedule_type, frequency);

@@ -34,20 +34,20 @@ ALTER TABLE member_emergency_contacts
 
 UPDATE member_emergency_contacts mec
 JOIN relationship_types rt
-    ON LOWER(TRIM(mec.relationship)) = LOWER(TRIM(rt.name))
+    ON LOWER(TRIM(mec.relationship)) COLLATE utf8mb4_unicode_ci = LOWER(TRIM(rt.name)) COLLATE utf8mb4_unicode_ci
 SET mec.relationship_type_id = rt.id
 WHERE mec.relationship_type_id IS NULL;
 
 UPDATE member_emergency_contacts mec
-JOIN members m ON m.crn = mec.contact_crn
+JOIN members m ON m.crn COLLATE utf8mb4_unicode_ci = mec.contact_crn COLLATE utf8mb4_unicode_ci
 SET mec.contact_member_id = m.id
 WHERE mec.contact_crn IS NOT NULL
   AND mec.contact_crn <> ''
   AND mec.contact_member_id IS NULL;
 
 ALTER TABLE member_emergency_contacts
-    ADD INDEX idx_mec_relationship_type_id (relationship_type_id),
-    ADD INDEX idx_mec_contact_member_id (contact_member_id);
+    ADD INDEX IF NOT EXISTS idx_mec_relationship_type_id (relationship_type_id),
+    ADD INDEX IF NOT EXISTS idx_mec_contact_member_id (contact_member_id);
 
 SET @fk_rt_exists := (
     SELECT COUNT(*)

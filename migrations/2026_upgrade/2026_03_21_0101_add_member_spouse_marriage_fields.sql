@@ -14,5 +14,5 @@ ALTER TABLE members
     ADD COLUMN IF NOT EXISTS superintendent_name VARCHAR(150) NULL AFTER removal_note_provided;
 
 ALTER TABLE members
-    ADD INDEX idx_members_spouse_crn (spouse_crn),
-    ADD INDEX idx_members_transfer_from_other_chapel (transfer_from_other_chapel);
+    ADD INDEX IF NOT EXISTS idx_members_spouse_crn (spouse_crn),
+    ADD INDEX IF NOT EXISTS idx_members_transfer_from_other_chapel (transfer_from_other_chapel);
