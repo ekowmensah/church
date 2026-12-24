@@ -46,6 +46,21 @@ $profileColumns = [
 
 ob_start();
 ?>
+<style>
+#churchTable { width: 100%; font-size: .875rem; }
+#churchTable th, #churchTable td { padding: .35rem .5rem; vertical-align: middle; white-space: nowrap; }
+#churchTable td.church-detail { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; }
+#churchTable .btn-sm { padding: .2rem .4rem; }
+@media screen {
+    #churchTable .action-column, #churchTable .assign-column { position: sticky; z-index: 2; background: #fff; }
+    #churchTable .action-column { right: var(--church-assign-width, 0px); box-shadow: -3px 0 5px rgba(0, 0, 0, .08); }
+    #churchTable .assign-column { right: 0; }
+    #churchTable thead .action-column, #churchTable thead .assign-column { z-index: 3; background: #f8f9fc; }
+}
+@media print {
+    #churchTable td.church-detail { max-width: none; overflow: visible; white-space: normal; }
+}
+</style>
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <h1 class="h3 mb-0 text-gray-800">Churches</h1>
     <?php if ($can_add): ?>
@@ -76,8 +91,8 @@ ob_start();
                     <?php foreach ($profileColumns as $label): ?><th><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></th><?php endforeach; ?>
                     <th>Logo</th>
                     <th>Created At</th>
-                    <th>Actions</th>
-                    <?php if ($can_edit): ?><th>Assign</th><?php endif; ?>
+                    <th class="action-column">Actions</th>
+                    <?php if ($can_edit): ?><th class="assign-column">Assign</th><?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -87,11 +102,11 @@ ob_start();
                     <td><?=htmlspecialchars($row['church_code'])?></td>
                     <td><?=htmlspecialchars($row['circuit_code'] ?? '', ENT_QUOTES, 'UTF-8')?></td>
                     <?php foreach ($profileColumns as $key => $label): ?>
-                    <td><?= htmlspecialchars((string) ($row[$key] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                    <td class="church-detail" title="<?= htmlspecialchars((string) ($row[$key] ?? ''), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) ($row[$key] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
                     <?php endforeach; ?>
                     <td><?php if ($row['logo']): ?><img src="<?= BASE_URL ?>/uploads/<?=htmlspecialchars($row['logo'])?>" alt="logo" height="40"><?php endif; ?></td>
                     <td><?=htmlspecialchars($row['created_at'])?></td>
-                    <td>
+                    <td class="action-column">
                         <a href="church_view.php?id=<?= (int) $row['id'] ?>" class="btn btn-sm btn-primary" title="View church" aria-label="View <?= htmlspecialchars((string) $row['name'], ENT_QUOTES, 'UTF-8') ?>"><i class="fas fa-eye" aria-hidden="true"></i></a>
                         <?php if ($can_edit): ?>
                         <a href="church_edit.php?id=<?=$row['id']?>" class="btn btn-sm btn-info" title="Edit"><i class="fas fa-edit"></i></a>
@@ -100,7 +115,7 @@ ob_start();
                         <form method="post" action="church_delete.php" class="d-inline" onsubmit="return confirm('Delete this church?')"><?= csrf_input() ?><input type="hidden" name="id" value="<?= (int) $row['id'] ?>"><button type="submit" class="btn btn-sm btn-danger" title="Delete"><i class="fas fa-trash"></i></button></form>
                         <?php endif; ?>
                     </td>
-                    <?php if ($can_edit): ?><td><button type="button" class="btn btn-sm btn-success assign-church" data-toggle="modal" data-target="#assignChurchModal" data-church-id="<?= (int) $row['id'] ?>" data-church-name="<?= htmlspecialchars((string) $row['name'], ENT_QUOTES, 'UTF-8') ?>"><i class="fas fa-user-plus" aria-hidden="true"></i> Assign</button></td><?php endif; ?>
+                    <?php if ($can_edit): ?><td class="assign-column"><button type="button" class="btn btn-sm btn-success assign-church" data-toggle="modal" data-target="#assignChurchModal" data-church-id="<?= (int) $row['id'] ?>" data-church-name="<?= htmlspecialchars((string) $row['name'], ENT_QUOTES, 'UTF-8') ?>"><i class="fas fa-user-plus" aria-hidden="true"></i> Assign</button></td><?php endif; ?>
                 </tr>
             <?php endwhile; ?>
             </tbody>
@@ -162,21 +177,33 @@ ob_start();
 <script src="<?= BASE_URL ?>/assets/vendor/datatables/dataTables.bootstrap4.min.js"></script>
 <script>
 $(document).ready(function() {
-    $('#churchTable').DataTable({
+    var churchTable = $('#churchTable').DataTable({
         "pageLength": 10,
         "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "All"] ],
         "order": [[<?= 4 + count($profileColumns) ?>, "desc"]],
+        stateSave: true,
+        stateDuration: -1,
         dom: 'Bfrtip',
         buttons: [
+            { extend: 'colvis', text: '<i class="fas fa-columns mr-1"></i> Show / Hide Columns' },
             'copy', 'csv', 'excel', 'pdf', 'print'
         ]
     });
+    function updateChurchActionOffset() {
+        var table = document.getElementById('churchTable');
+        var assignHeader = table.querySelector('thead .assign-column');
+        table.style.setProperty('--church-assign-width', (assignHeader ? assignHeader.getBoundingClientRect().width : 0) + 'px');
+    }
+    churchTable.on('column-visibility.dt draw.dt', function () { requestAnimationFrame(updateChurchActionOffset); });
+    window.addEventListener('resize', updateChurchActionOffset);
+    updateChurchActionOffset();
 });
 </script>
 <!-- DataTables Buttons -->
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap4.min.css">
 <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap4.min.js"></script>
+<script src="<?= BASE_URL ?>/AdminLTE/plugins/datatables-buttons/js/buttons.colVis.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
