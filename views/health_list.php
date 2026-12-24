@@ -73,6 +73,7 @@ $page_title='Health Screening Centre'; ob_start();
 <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/health-workspace.css">
 <div class="container-fluid health-workspace py-3">
  <div class="health-hero mb-4 d-flex flex-wrap justify-content-between align-items-center"><div><h1><i class="fas fa-heartbeat mr-2"></i>Health Screening Centre</h1><p>Review encounters, act on follow-up and protect clinical evidence.</p></div><?php if($canAdd):?><a href="health_form.php" class="btn btn-light mt-2 mt-md-0"><i class="fas fa-plus mr-1"></i> New encounter</a><?php endif;?></div>
+ <div class="alert alert-info health-alert small">Measurement flags use historical adult thresholds and may not apply to children or unknown ages. A clinician should assess all readings using local guidance.</div>
  <div class="health-kpis mb-4">
   <div class="health-kpi"><div class="health-kpi-value"><?= number_format((int)$kpis['total']) ?></div><div class="health-kpi-label">All encounters</div></div>
   <div class="health-kpi"><div class="health-kpi-value"><?= number_format((int)$kpis['today_count']) ?></div><div class="health-kpi-label">Recorded today</div></div>

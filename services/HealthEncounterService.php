@@ -141,6 +141,9 @@ final class HealthEncounterService
         }
         $record['observations'] = $this->loadObservations($recordId, (string) ($record['vitals'] ?? ''));
         $record['screenings'] = $this->loadScreenings($recordId, (string) ($record['vitals'] ?? ''));
+        $record['clinical_details'] = $this->loadClinicalDetails($recordId);
+        $record['bp_readings'] = $this->loadBloodPressure($recordId, $record['observations'], (string) $record['recorded_at']);
+        $record['bp_average'] = self::averageBloodPressure($record['bp_readings']);
         return $record;
     }
 
@@ -159,6 +162,9 @@ final class HealthEncounterService
         if (!$person) {
             throw new InvalidArgumentException('Select a valid member or Sunday School child in your church.');
         }
+        if (array_key_exists('identifier', $input) && strcasecmp(trim((string)$input['identifier']), (string)$person['identifier']) !== 0) {
+            throw new InvalidArgumentException('The identifier no longer matches the selected person. Find the person again.');
+        }
         $churchId = (int) $person['church_id'];
         $permission = $editing ? 'edit_health_record' : 'create_health_record';
         if (!$this->authorize($permission, $churchId)) {
@@ -175,14 +181,27 @@ final class HealthEncounterService
         }
         $observations = $this->validateObservations((array) ($input['observations'] ?? []), (array) ($input['observation_context'] ?? []));
         $screenings = $this->validateScreenings((array) ($input['screenings'] ?? []), (array) ($input['screening_method'] ?? []));
-        if (!$observations && !$screenings) {
-            throw new InvalidArgumentException('Enter at least one measurement or screening result.');
-        }
         if ((isset($observations['blood_pressure_systolic']) xor isset($observations['blood_pressure_diastolic']))) {
             throw new InvalidArgumentException('Blood pressure requires both systolic and diastolic values.');
         }
-
+        // Adult screening thresholds are not suitable for children or unknown ages.
+        $dob = DateTimeImmutable::createFromFormat('!Y-m-d', (string)($person['dob'] ?? ''));
+        $encounterDate = new DateTimeImmutable($observedAt);
+        $isAdult = $dob && $dob->format('Y-m-d') === ($person['dob'] ?? '') && $dob <= $encounterDate && $dob->diff($encounterDate)->y >= 18;
+        if (!$isAdult) foreach ($observations as &$observation) $observation['interpretation'] = 'unknown';
+        unset($observation);
+        $detailKeys = ['reason_for_visit','symptom_history','examination','assessment','actions_taken','care_plan'];
+        $clinical = [];
+        foreach ($detailKeys as $key) {
+            $value = isset($input['clinical_present']) ? trim((string)($input['clinical'][$key] ?? '')) : (string)($existing['clinical_details'][$key] ?? '');
+            if (mb_strlen($value) > 5000) throw new InvalidArgumentException('Each clinical note must be at most 5,000 characters.');
+            $clinical[$key] = $value;
+        }
+        $bpReadings = $this->validateBloodPressure($input, $observations, $observedAt, $existing['bp_readings'] ?? []);
         $notes = trim((string) ($input['notes'] ?? ''));
+        if (!$observations && !$screenings && $notes === '' && !array_filter($clinical)) {
+            throw new InvalidArgumentException('Enter a measurement, screening or encounter note.');
+        }
         $followUpStatus = (string) ($input['follow_up_status'] ?? 'none');
         if (!in_array($followUpStatus, ['none', 'recommended', 'scheduled', 'completed', 'cancelled'], true)) {
             throw new InvalidArgumentException('Select a valid follow-up status.');
@@ -215,22 +234,33 @@ final class HealthEncounterService
                     'UPDATE health_records
                      SET member_id=?, sundayschool_id=?, church_id=?, encounter_type=?,
                          status=CASE WHEN status="final" THEN "amended" ELSE status END,
-                         follow_up_status=?, follow_up_date=?, referral_destination=?,
+                         follow_up_status=?, follow_up_date=NULLIF(?, ""), referral_destination=NULLIF(?, ""),
                          vitals=?, notes=?, recorded_at=?, updated_by_user_id=?
                      WHERE id=? AND church_id=? AND status<>"voided"'
                 );
-                $stmt->bind_param('iiissssssssiii', $memberId, $childId, $churchId,
+                $stmt->bind_param('iiisssssssiii', $memberId, $childId, $churchId,
                     $encounterType, $followUpStatus, $followUpDate, $referral,
                     $legacyJson, $notes, $observedAt, $this->actorUserId, $recordId, $churchId);
                 $stmt->execute();
-                if ($stmt->affected_rows !== 1) {
-                    throw new RuntimeException('Voided encounters cannot be edited.');
-                }
+                $changed = $stmt->affected_rows;
                 $stmt->close();
+                if ($changed === 0) {
+                    $check = $this->conn->prepare('SELECT id FROM health_records WHERE id=? AND church_id=? AND status<>"voided" FOR UPDATE');
+                    $check->bind_param('ii', $recordId, $churchId);
+                    $check->execute();
+                    $editable = $check->get_result()->fetch_assoc();
+                    $check->close();
+                    if (!$editable) {
+                        throw new RuntimeException('Voided encounters cannot be edited.');
+                    }
+                }
                 $this->replaceObservations($recordId, $churchId, $observedAt, $observations);
                 $this->replaceScreenings($recordId, $churchId, $observedAt, $screenings);
+                $this->replaceClinicalDetails($recordId, $clinical);
+                $this->replaceBloodPressure($recordId, $bpReadings);
                 $fresh = $this->snapshotFromValues($personType, $personId, $encounterType, $observedAt,
                     $notes, $followUpStatus, $followUpDate, $referral, $observations, $screenings);
+                $fresh['clinical_details'] = $clinical; $fresh['bp_readings'] = $bpReadings;
                 $this->insertAudit($recordId, $churchId, 'corrected', $previous, $fresh, $reason);
             } else {
                 $stmt = $this->conn->prepare(
@@ -249,8 +279,11 @@ final class HealthEncounterService
                 $stmt->close();
                 $this->replaceObservations($recordId, $churchId, $observedAt, $observations);
                 $this->replaceScreenings($recordId, $churchId, $observedAt, $screenings);
+                $this->replaceClinicalDetails($recordId, $clinical);
+                $this->replaceBloodPressure($recordId, $bpReadings);
                 $fresh = $this->snapshotFromValues($personType, $personId, $encounterType, $observedAt,
                     $notes, $followUpStatus, $followUpDate, $referral, $observations, $screenings);
+                $fresh['clinical_details'] = $clinical; $fresh['bp_readings'] = $bpReadings;
                 $this->insertAudit($recordId, $churchId, 'created', null, $fresh, 'Health encounter recorded.');
             }
             $this->conn->commit();
@@ -433,6 +466,91 @@ final class HealthEncounterService
         return isset($attention[$code]) ? ($attention[$code] ? 'attention' : 'within_range') : 'unknown';
     }
 
+    private function loadClinicalDetails(int $recordId): array
+    {
+        $stmt = $this->conn->prepare('SELECT reason_for_visit,symptom_history,examination,assessment,actions_taken,care_plan FROM health_encounter_details WHERE health_record_id=?');
+        $stmt->bind_param('i', $recordId); $stmt->execute(); $row = $stmt->get_result()->fetch_assoc(); $stmt->close();
+        return $row ?: array_fill_keys(['reason_for_visit','symptom_history','examination','assessment','actions_taken','care_plan'], '');
+    }
+
+    /** Arithmetic mean of complete paired readings, rounded for display. */
+    public static function averageBloodPressure(array $readings): ?array
+    {
+        $systolic = 0.0; $diastolic = 0.0; $count = 0;
+        foreach ($readings as $reading) {
+            if (!isset($reading['systolic'], $reading['diastolic']) || !is_numeric($reading['systolic']) || !is_numeric($reading['diastolic'])) continue;
+            $systolic += (float) $reading['systolic'];
+            $diastolic += (float) $reading['diastolic'];
+            $count++;
+        }
+        return $count ? ['systolic' => round($systolic / $count, 1), 'diastolic' => round($diastolic / $count, 1), 'count' => $count] : null;
+    }
+
+    private function loadBloodPressure(int $recordId, array $observations, string $observedAt): array
+    {
+        $stmt = $this->conn->prepare('SELECT systolic,diastolic,observed_at,arm,position,method,cuff_size,unusual_confirmed FROM health_bp_readings WHERE health_record_id=? ORDER BY reading_sequence');
+        $stmt->bind_param('i', $recordId); $stmt->execute(); $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC); $stmt->close();
+        if (!$rows && isset($observations['blood_pressure_systolic'], $observations['blood_pressure_diastolic'])) {
+            $rows[] = ['systolic'=>$observations['blood_pressure_systolic']['value_numeric'], 'diastolic'=>$observations['blood_pressure_diastolic']['value_numeric'], 'observed_at'=>$observedAt, 'arm'=>'', 'position'=>'', 'method'=>'', 'cuff_size'=>'', 'unusual_confirmed'=>0];
+        }
+        return $rows;
+    }
+
+    private function validateBloodPressure(array $input, array $observations, string $observedAt, array $existing): array
+    {
+        $primarySystolic = $observations['blood_pressure_systolic']['value'] ?? null;
+        $primaryDiastolic = $observations['blood_pressure_diastolic']['value'] ?? null;
+        if (!isset($input['bp_details_present'])) {
+            if ($existing && ($primarySystolic === null || (float)$existing[0]['systolic'] !== (float)$primarySystolic || (float)$existing[0]['diastolic'] !== (float)$primaryDiastolic)) throw new InvalidArgumentException('Reload the form to update blood pressure readings safely.');
+            if ($existing) return $existing;
+            if ($primarySystolic === null) return [];
+            $input['bp_primary'] = []; $input['bp_repeat'] = [];
+        }
+        $primary = (array)($input['bp_primary'] ?? []); $repeats = (array)($input['bp_repeat'] ?? []);
+        if (count($repeats) > 9) throw new InvalidArgumentException('A maximum of ten blood pressure readings is allowed.');
+        $rows = [];
+        if ($primarySystolic !== null) { $primary['systolic'] = $primarySystolic; $primary['diastolic'] = $primaryDiastolic; $rows[] = $primary; }
+        foreach ($repeats as $repeat) {
+            if (!is_array($repeat)) throw new InvalidArgumentException('Invalid blood pressure reading.');
+            $hasValue = trim((string)($repeat['systolic'] ?? '')) !== '' || trim((string)($repeat['diastolic'] ?? '')) !== '';
+            if ($hasValue) $rows[] = $repeat;
+            elseif (array_filter($repeat, static function ($value) { return trim((string)$value) !== ''; })) throw new InvalidArgumentException('Enter both pressures for each repeat reading.');
+        }
+        if ($rows && $primarySystolic === null) throw new InvalidArgumentException('Enter the first blood pressure reading before repeat readings.');
+        $clean = [];
+        foreach ($rows as $index => $row) {
+            $sys = (string)($row['systolic'] ?? ''); $dia = (string)($row['diastolic'] ?? '');
+            if (!preg_match('/^\d{1,3}$/', $sys) || !preg_match('/^\d{1,3}$/', $dia) || (int)$sys < 40 || (int)$sys > 300 || (int)$dia < 20 || (int)$dia > 200) throw new InvalidArgumentException('Enter valid whole-number systolic and diastolic pressures for each reading.');
+            $confirmed = !empty($row['unusual_confirmed']) ? 1 : 0;
+            if ((int)$sys <= (int)$dia && !$confirmed) throw new InvalidArgumentException('Systolic is not greater than diastolic. Recheck the reading and confirm it if correct.');
+            $time = trim((string)($row['observed_at'] ?? ''));
+            if ($time === '' && $index === 0) $time = $observedAt;
+            if ($time === '') throw new InvalidArgumentException('Enter the date and time for each repeat reading.');
+            $parsed = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $time) ?: DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $time);
+            if (!$parsed || !in_array($time, [$parsed->format('Y-m-d\TH:i'), $parsed->format('Y-m-d H:i:s')], true) || $parsed > new DateTimeImmutable('+10 minutes')) throw new InvalidArgumentException('Enter a valid reading date and time that is not in the future.');
+            $entry = ['systolic'=>(int)$sys, 'diastolic'=>(int)$dia, 'observed_at'=>$parsed->format('Y-m-d H:i:s')];
+            foreach (['arm'=>['','left','right'], 'position'=>['','seated','standing','lying'], 'method'=>['','automatic','manual','other'], 'cuff_size'=>['','adult','large_adult','small_adult','child','infant','other']] as $field=>$allowed) {
+                $value = (string)($row[$field] ?? ''); if (!in_array($value, $allowed, true)) throw new InvalidArgumentException('Choose valid blood pressure measurement details.'); $entry[$field] = $value;
+            }
+            $entry['unusual_confirmed'] = $confirmed; $clean[] = $entry;
+        }
+        return $clean;
+    }
+
+    private function replaceClinicalDetails(int $recordId, array $clinical): void
+    {
+        $stmt=$this->conn->prepare('INSERT INTO health_encounter_details (health_record_id,reason_for_visit,symptom_history,examination,assessment,actions_taken,care_plan) VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE reason_for_visit=VALUES(reason_for_visit),symptom_history=VALUES(symptom_history),examination=VALUES(examination),assessment=VALUES(assessment),actions_taken=VALUES(actions_taken),care_plan=VALUES(care_plan)');
+        $stmt->bind_param('issssss',$recordId,$clinical['reason_for_visit'],$clinical['symptom_history'],$clinical['examination'],$clinical['assessment'],$clinical['actions_taken'],$clinical['care_plan']); $stmt->execute(); $stmt->close();
+    }
+
+    private function replaceBloodPressure(int $recordId, array $readings): void
+    {
+        $stmt=$this->conn->prepare('DELETE FROM health_bp_readings WHERE health_record_id=?'); $stmt->bind_param('i',$recordId); $stmt->execute(); $stmt->close();
+        $stmt=$this->conn->prepare('INSERT INTO health_bp_readings (health_record_id,reading_sequence,systolic,diastolic,observed_at,arm,position,method,cuff_size,unusual_confirmed) VALUES (?,?,?,?,?,?,?,?,?,?)');
+        foreach ($readings as $index=>$row) { $sequence=$index+1; $stmt->bind_param('iiiisssssi',$recordId,$sequence,$row['systolic'],$row['diastolic'],$row['observed_at'],$row['arm'],$row['position'],$row['method'],$row['cuff_size'],$row['unusual_confirmed']); $stmt->execute(); }
+        $stmt->close();
+    }
+
     private function replaceObservations(int $recordId, int $churchId, string $observedAt, array $observations): void
     {
         $stmt = $this->conn->prepare('DELETE FROM health_observations WHERE health_record_id=?');
@@ -588,6 +706,8 @@ final class HealthEncounterService
             'referral_destination' => $record['referral_destination'] ?? null,
             'observations' => $record['observations'] ?? [],
             'screenings' => $record['screenings'] ?? [],
+            'clinical_details' => $record['clinical_details'] ?? [],
+            'bp_readings' => $record['bp_readings'] ?? [],
         ];
     }
 
