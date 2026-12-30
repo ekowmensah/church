@@ -10,7 +10,7 @@ $userId=(int)($_SESSION['user_id']??0);$memberId=(int)($_SESSION['member_id']??0
 if(!$userId){
     if(!$memberId){http_response_code(403);exit('Profile access is not available.');}
     $stmt=$conn->prepare('SELECT id FROM members WHERE id=? AND crn=? AND is_archived=0 LIMIT 1');$stmt->bind_param('is',$memberId,$identifier);$stmt->execute();$own=$stmt->get_result()->fetch_assoc();$stmt->close();
-    if(!$own){http_response_code(404);exit('Profile not found or not available.');}
+    if(!$own){http_response_code(404);exit('Not Authorized.');}
     header('Location: member_profile.php');exit;
 }
 $super=is_super_admin();$canMember=$super||has_permission('view_member_profile');$canChild=$super||has_permission('view_sundayschool_list');
@@ -25,5 +25,5 @@ foreach([['members','crn','member_view.php',$canMember],['sunday_school','srn','
     $stmt=$conn->prepare($sql);if($super)$stmt->bind_param('s',$identifier);else $stmt->bind_param('si',$identifier,$churchId);
     $stmt->execute();$result=$stmt->get_result();while($row=$result->fetch_assoc())$matches[]=[$target,(int)$row['id']];$stmt->close();
 }
-if(count($matches)!==1){http_response_code(count($matches)>1?409:404);exit(count($matches)>1?'This registration number matches more than one profile. Open the correct profile from the member list.':'Profile not found or not available.');}
+if(count($matches)!==1){http_response_code(count($matches)>1?409:404);exit(count($matches)>1?'This registration number matches more than one profile. Open the correct profile from the member list.':'Not Authorized.');}
 header('Location: '.$matches[0][0].'?id='.$matches[0][1]);exit;
