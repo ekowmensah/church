@@ -53,6 +53,42 @@ final class CashDenominationService
         return $this->mutate($id,$revision,null);
     }
 
+    /** Only a verified church reviewer may supply a review church ID. */
+    public function history(int $id, ?int $reviewChurchId = null): array
+    {
+        $this->conn->begin_transaction();
+        try {
+            $stmt=$this->conn->prepare("SELECT analysis.*, account.name AS cashier_name, account.church_id FROM payment_analyses analysis JOIN users account ON account.id=analysis.created_by WHERE analysis.id=? AND analysis.payment_mode='cash'");
+            $stmt->bind_param('i',$id);$stmt->execute();$record=$stmt->get_result()->fetch_assoc();$stmt->close();
+            if (!$record || (!$this->superAdmin && (int)$record['created_by']!==$this->actorId
+                && !($reviewChurchId>0 && (int)$record['church_id']===$reviewChurchId))) {
+                throw new InvalidArgumentException('Submission not found or you do not have permission to view its history.');
+            }
+            $stmt=$this->conn->prepare("SELECT changes.previous_data, changes.created_at, changes.changed_by, account.name AS editor_name FROM payment_analysis_changes changes LEFT JOIN users account ON account.id=changes.changed_by WHERE changes.analysis_id=? AND changes.action='update' ORDER BY changes.id");
+            $stmt->bind_param('i',$id);$stmt->execute();$changes=$stmt->get_result()->fetch_all(MYSQLI_ASSOC);$stmt->close();
+            $versions=[];
+            foreach ($changes as $index=>$change) {
+                $previous=json_decode($change['previous_data'],true,512,JSON_THROW_ON_ERROR);
+                $versions[]=array_merge(self::historySnapshot($previous),[
+                    'version'=>$index+1,'state'=>'superseded','superseded_at'=>$change['created_at'],
+                    'changed_by'=>$change['editor_name'] ?: 'User #'.$change['changed_by']
+                ]);
+            }
+            $current=array_merge(self::historySnapshot($record),['version'=>count($versions)+1,'state'=>'current']);
+            $this->conn->commit();
+            return ['success'=>true,'id'=>$id,'current'=>$current,'versions'=>array_reverse($versions)];
+        } catch (Throwable $e) {$this->conn->rollback();throw $e;}
+    }
+
+    private static function historySnapshot(array $record): array
+    {
+        $counts=$record['denomination_data'] ?? [];
+        if (is_string($counts)) $counts=json_decode($counts,true,512,JSON_THROW_ON_ERROR);
+        return ['denominations'=>is_array($counts)?$counts:[], 'total'=>(float)$record['denomination_total'],
+            'notes_total'=>(float)$record['notes_total'],'coins_total'=>(float)$record['coins_total'],
+            'status'=>$record['status']];
+    }
+
     private function mutate(int $id,string $revision,?array $values): array
     {
         if($id<=0||!preg_match('/^[a-f0-9]{64}$/',$revision))throw new InvalidArgumentException('Reload the page before changing this submission.');

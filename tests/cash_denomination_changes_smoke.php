@@ -50,10 +50,27 @@ reject_cash_change(fn()=>CashDenominationService::normalize(['100 Note'=>'1.5'])
 reject_cash_change(fn()=>CashDenominationService::normalize(['Unknown'=>'1']),'Unknown denomination accepted.');
 reject_cash_change(fn()=>CashDenominationService::normalize(['100 Note'=>'0']),'Empty cash total accepted.');
 
+// Every edit must preserve a distinct version, even when edits share a timestamp.
+$conn->query('CREATE TEMPORARY TABLE users(id INT PRIMARY KEY,name VARCHAR(100),church_id INT)');
+$conn->query("INSERT INTO users VALUES(11,'Test cashier',1),(22,'Other cashier',1),(99,'Test admin',2),(33,'Other church',2)");
+$admin->update(2,CashDenominationService::revision($load(2)),['50 Note'=>'3']);
+$admin->update(2,CashDenominationService::revision($load(2)),['20 Note'=>'2','1 Coin'=>'1']);
+$history=$cashier->history(2);
+expect_cash_change($history['current']['version']===4&&$history['current']['total']===41.0,'Current audit version is incorrect.');
+expect_cash_change(array_column($history['versions'],'total')===[150.0,200.0,100.0],'Repeated edits lost or reordered historical amounts.');
+expect_cash_change($history['versions'][2]['status']==='approved'&&$history['versions'][0]['changed_by']==='Test admin','Previous approval or editor was not retained.');
+expect_cash_change($history['versions'][0]['denominations']===['50 Note'=>3],'Previous quantities were not retained.');
+expect_cash_change($otherCashier->history(2,1)['current']['total']===41.0,'Same-church reviewer cannot read history.');
+reject_cash_change(fn()=>$otherCashier->history(2),'Another cashier read private history.');
+reject_cash_change(fn()=>(new CashDenominationService($conn,33,false))->history(2,2),'Reviewer read another church history.');
+reject_cash_change(fn()=>$cashier->history(1),'Deleted submission exposed as active history.');
+expect_cash_change($admin->history(2)['current']['total']===41.0,'Super Admin cannot read history.');
+expect_cash_change((float)$conn->query('SELECT SUM(denomination_total) FROM payment_analyses')->fetch_row()[0]===41.0,'Superseded versions were included in cash totals.');
+
 // An audit failure must roll back the monetary change.
 $beforeFailure=$load(2);
 $conn->query('DROP TEMPORARY TABLE payment_analysis_changes');
 $conn->query('CREATE TEMPORARY TABLE payment_analysis_changes(id INT) ENGINE=InnoDB');
 $failed=false;try{$admin->update(2,CashDenominationService::revision($beforeFailure),['100 Note'=>'7']);}catch(Throwable $e){$failed=true;}
 expect_cash_change($failed&&$load(2)['denomination_data']===$beforeFailure['denomination_data'],'A failed audit did not roll back the edit.');
-echo "PASS: denomination edits, deletion, ownership, approvals, stale submissions, validation, audit and rollback.\n";
+echo "PASS: denomination edits, deletion, ownership, approvals, stale submissions, validation, version history, reviewer scope and rollback.\n";

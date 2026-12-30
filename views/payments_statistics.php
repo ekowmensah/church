@@ -246,7 +246,7 @@ $entry_coins_total = 0;
 $cheque_entry = ['count' => 0, 'total' => 0.00, 'details' => ''];
 $analysis_history = [];
 $analysis_cashiers = [];
-$historySource = "(SELECT analysis.id, analysis.analysis_date, analysis.created_by AS cashier_id, user_account.name AS cashier_name, user_account.church_id, analysis.payment_mode, analysis.denomination_data, analysis.notes_total, analysis.coins_total, analysis.denomination_total, analysis.cheque_count, analysis.cheque_total, analysis.status, analysis.approved_by, analysis.approved_at, analysis.created_at, analysis.updated_at FROM payment_analyses analysis JOIN users user_account ON user_account.id = analysis.created_by)";
+$historySource = "(SELECT analysis.id, analysis.analysis_date, analysis.created_by AS cashier_id, user_account.name AS cashier_name, user_account.church_id, analysis.payment_mode, analysis.denomination_data, analysis.notes_total, analysis.coins_total, analysis.denomination_total, analysis.cheque_count, analysis.cheque_total, analysis.status, analysis.approved_by, analysis.approved_at, analysis.created_at, analysis.updated_at, (SELECT COUNT(*) FROM payment_analysis_changes audit_change WHERE audit_change.analysis_id=analysis.id AND audit_change.action='update') AS edit_count FROM payment_analyses analysis JOIN users user_account ON user_account.id = analysis.created_by)";
 $analysis_cashier_filter = $can_review_cash_analyses ? max(0, (int) ($_GET['cashier_id'] ?? 0)) : 0;
 
 try {
@@ -355,14 +355,15 @@ foreach ($analysis_history as $row) {
     $cashSubmissionCount++;
     $key = $row['church_id'].':'.$row['cashier_id'].':'.$row['analysis_date'];
     if (!isset($cashGroups[$key])) {
-        $cashGroups[$key] = $row; $cashGroups[$key]['submission_count'] = 0; $cashGroups[$key]['submissions'] = [];
+        $cashGroups[$key] = $row; $cashGroups[$key]['edited_count'] = 0; $cashGroups[$key]['submission_count'] = 0; $cashGroups[$key]['submissions'] = [];
         $cashGroups[$key]['denomination_total'] = 0; $cashGroups[$key]['notes_total'] = 0; $cashGroups[$key]['coins_total'] = 0; $cashGroups[$key]['counts'] = [];
     }
     $cashGroups[$key]['submission_count']++;
+    if ((int)$row['edit_count']>0) $cashGroups[$key]['edited_count']++;
     foreach (['denomination_total','notes_total','coins_total'] as $field) $cashGroups[$key][$field] += (float)$row[$field];
     $counts = json_decode((string)($row['denomination_data'] ?? ''), true); $counts = is_array($counts) ? $counts : [];
     foreach ($counts as $label => $quantity) $cashGroups[$key]['counts'][$label] = ($cashGroups[$key]['counts'][$label] ?? 0) + max(0, (int)$quantity);
-    $cashGroups[$key]['submissions'][] = ['id'=>(int)$row['id'], 'created_at'=>$row['created_at'], 'denominations'=>$counts, 'total'=>(float)$row['denomination_total'], 'status'=>$row['status'], 'can_manage'=>$can_manage_analysis && CashDenominationService::canManage($row,$current_user_id,$is_super_admin), 'revision'=>CashDenominationService::revision($row)];
+    $cashGroups[$key]['submissions'][] = ['id'=>(int)$row['id'], 'edit_count'=>(int)$row['edit_count'], 'created_at'=>$row['created_at'], 'denominations'=>$counts, 'total'=>(float)$row['denomination_total'], 'status'=>$row['status'], 'can_manage'=>$can_manage_analysis && CashDenominationService::canManage($row,$current_user_id,$is_super_admin), 'revision'=>CashDenominationService::revision($row)];
     if ($row['updated_at'] > $cashGroups[$key]['updated_at']) $cashGroups[$key]['updated_at'] = $row['updated_at'];
 }
 $cashAnalysisSummary = ['submissions' => $cashSubmissionCount, 'matched' => 0, 'short' => 0, 'over' => 0, 'variance' => 0.0];
@@ -726,7 +727,7 @@ ob_start();
                     <td class="text-right stats-amount <?= $isCashAnalysis && abs($cashDifference) >= 0.01 ? ($cashDifference < 0 ? 'stats-variance--short' : 'stats-variance--over') : '' ?>"><?= $isCashAnalysis ? ($cashDifference > 0 ? '+' : '') . '₵' . number_format($cashDifference, 2) : '-' ?></td>
                     <td><span class="badge badge-<?= $reconciliationClass ?>"><?= $reconciliationLabel ?></span></td>
                     <td class="text-nowrap"><?= htmlspecialchars(date('j M Y H:i', strtotime($history['updated_at']))) ?></td>
-                    <td><?php if ($isCashAnalysis && $denominationCounts): ?><button type="button" class="btn btn-sm btn-outline-primary stats-count-button" data-toggle="modal" data-target="#cashDenominationModal" data-analysis-date="<?= htmlspecialchars($history['analysis_date'], ENT_QUOTES, 'UTF-8') ?>" data-posted-total="<?= htmlspecialchars((string)$history['posted_cash_total'], ENT_QUOTES, 'UTF-8') ?>" data-cashier="<?= htmlspecialchars($history['cashier_name'], ENT_QUOTES, 'UTF-8') ?>" data-date="<?= htmlspecialchars(date('j M Y', strtotime($history['analysis_date'])), ENT_QUOTES, 'UTF-8') ?>" data-notes-total="<?= htmlspecialchars((string) $history['notes_total'], ENT_QUOTES, 'UTF-8') ?>" data-coins-total="<?= htmlspecialchars((string) $history['coins_total'], ENT_QUOTES, 'UTF-8') ?>" data-cash-total="<?= htmlspecialchars((string) $history['denomination_total'], ENT_QUOTES, 'UTF-8') ?>" data-denominations="<?= htmlspecialchars(json_encode($denominationCounts), ENT_QUOTES, 'UTF-8') ?>" data-submissions="<?= htmlspecialchars(json_encode($history['submissions']), ENT_QUOTES, 'UTF-8') ?>"><i class="fas fa-list-ul mr-1"></i>View submissions</button><?php else: ?>-<?php endif; ?></td>
+                    <td><?php if ($isCashAnalysis && $denominationCounts): ?><button type="button" class="btn btn-sm btn-outline-primary stats-count-button" data-toggle="modal" data-target="#cashDenominationModal" data-analysis-date="<?= htmlspecialchars($history['analysis_date'], ENT_QUOTES, 'UTF-8') ?>" data-posted-total="<?= htmlspecialchars((string)$history['posted_cash_total'], ENT_QUOTES, 'UTF-8') ?>" data-cashier="<?= htmlspecialchars($history['cashier_name'], ENT_QUOTES, 'UTF-8') ?>" data-date="<?= htmlspecialchars(date('j M Y', strtotime($history['analysis_date'])), ENT_QUOTES, 'UTF-8') ?>" data-notes-total="<?= htmlspecialchars((string) $history['notes_total'], ENT_QUOTES, 'UTF-8') ?>" data-coins-total="<?= htmlspecialchars((string) $history['coins_total'], ENT_QUOTES, 'UTF-8') ?>" data-cash-total="<?= htmlspecialchars((string) $history['denomination_total'], ENT_QUOTES, 'UTF-8') ?>" data-denominations="<?= htmlspecialchars(json_encode($denominationCounts), ENT_QUOTES, 'UTF-8') ?>" data-submissions="<?= htmlspecialchars(json_encode($history['submissions']), ENT_QUOTES, 'UTF-8') ?>"><i class="fas fa-list-ul mr-1"></i>View submissions<?php if (!empty($history['edited_count'])): ?> <span class="badge badge-warning ml-1"><?= (int)$history['edited_count'] ?> edited</span><?php endif; ?></button><?php else: ?>-<?php endif; ?></td>
                 </tr>
                 <?php endforeach; endif; ?>
                 </tbody>
@@ -1206,6 +1207,46 @@ document.addEventListener('DOMContentLoaded', function() {
             const $table = $('<table class="table table-sm mb-0"><thead><tr><th>Denomination</th><th class="text-right">Quantity</th><th class="text-right">Amount</th></tr></thead><tbody></tbody></table>');
             denomData.forEach(function (denom) { const quantity = Math.max(0, parseInt((submission.denominations || {})[denom.label], 10) || 0); if (!quantity) return; const $row = $('<tr>'); $row.append($('<td>').text(denom.label), $('<td class="text-right">').text(quantity), $('<td class="text-right">').text(formatCurrency(quantity * Number(denom.value)))); $table.find('tbody').append($row); });
             $card.append($table);
+            if (Number(submission.edit_count) > 0) {
+                const panelId = 'cash-audit-' + submission.id;
+                const $audit = $('<div class="mt-2 border-top pt-2" hidden>').attr('id', panelId).attr('aria-live', 'polite');
+                const $edited = $('<button type="button" class="btn btn-sm btn-outline-warning mt-2">')
+                    .text('Edited (' + submission.edit_count + ') - View previous entries')
+                    .attr({'aria-expanded':'false', 'aria-controls':panelId});
+                let historyLoaded = false;
+                $edited.on('click', function () {
+                    const opening = $audit.prop('hidden');
+                    $audit.prop('hidden', !opening);$edited.attr('aria-expanded', String(opening));
+                    if (!opening || historyLoaded) return;
+                    $audit.text('Loading change history...');$edited.prop('disabled', true);
+                    $.ajax({url:'ajax_cash_denomination_history.php', data:{id:submission.id}, dataType:'json', cache:false})
+                        .done(function(response) {
+                            if (!response.success) {$audit.text(response.error || 'Unable to load history.');return;}
+                            historyLoaded = true;$audit.empty();
+                            $audit.append($('<p class="small text-muted">').text('Superseded entries are retained for audit only and are excluded from all totals.'));
+                            [response.current].concat(response.versions || []).forEach(function(version) {
+                                const current = version.state === 'current';
+                                const $version = $('<div class="border rounded p-2 mb-2">');
+                                const $heading = $('<div class="font-weight-bold">').text('Version ' + version.version + ' - ' + formatCurrency(version.total) + ' ');
+                                $heading.append($('<span class="badge">').addClass(current ? 'badge-success' : 'badge-secondary').text(current ? 'Current' : 'Superseded'));
+                                if (!current) $heading.addClass('text-muted').css('text-decoration', 'line-through');
+                                $version.append($heading);
+                                if (!current) $version.append($('<p class="small text-muted mb-1">').text('Replaced on ' + version.superseded_at + ' by ' + version.changed_by));
+                                const $details = $('<table class="table table-sm mb-1"><thead><tr><th>Denomination</th><th class="text-right">Quantity</th><th class="text-right">Amount</th></tr></thead><tbody></tbody></table>');
+                                denomData.forEach(function(denom) {
+                                    const quantity = Number((version.denominations || {})[denom.label] || 0);
+                                    if (!quantity) return;
+                                    $('<tr>').append($('<td>').text(denom.label), $('<td class="text-right">').text(quantity), $('<td class="text-right">').text(formatCurrency(quantity * Number(denom.value)))).appendTo($details.find('tbody'));
+                                });
+                                $version.append($details, $('<p class="small mb-0">').text('Notes: ' + formatCurrency(version.notes_total) + ' | Coins: ' + formatCurrency(version.coins_total) + ' | Status: ' + version.status));
+                                $audit.append($version);
+                            });
+                        })
+                        .fail(function(xhr) {$audit.text((xhr.responseJSON || {}).error || 'Unable to load history. Click Edited to retry.');})
+                        .always(function() {$edited.prop('disabled', false);});
+                });
+                $card.append($edited, $audit);
+            }
             if (submission.can_manage) {
                 const $actions = $('<div class="d-flex justify-content-end mt-2">');
                 $('<button type="button" class="btn btn-sm btn-outline-primary mr-2"><i class="fas fa-pen mr-1"></i>Edit</button>').on('click',function(){
