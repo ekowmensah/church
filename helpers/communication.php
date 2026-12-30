@@ -63,3 +63,21 @@ function communication_badge(string $key, int $count): string {
     $description=$key==='chat'?'unread messages':($key==='feedback'?'open feedback':'available items');
     return '<span class="badge badge-info ml-2 communication-count" data-communication-count="'.communication_h($key).'" title="'.communication_h($description).'" aria-label="'.$count.' '.communication_h($description).'">'.$count.'</span>';
 }
+
+/** Published dashboard posters only, within the same scope as attachments. */
+function communication_dashboard_posters(mysqli $conn, array $context, int $limit = 6): array {
+    if (empty($context['member']) && empty($context['noticeboard'])) return [];
+    $ids=array_values(array_unique(array_filter(array_map('intval',$context['church_ids']??[]),static fn($id)=>$id>0)));
+    if (!$ids) return [];
+    $limit=max(1,min(6,$limit));
+    $marks=implode(',',array_fill(0,count($ids),'?'));
+    $stmt=$conn->prepare("SELECT poster.id,poster.church_id,poster.title,poster.urgent,poster.expires_at,poster.attachment_type,church.name AS church_name
+        FROM church_communications poster JOIN churches church ON church.id=poster.church_id
+        WHERE poster.church_id IN ($marks) AND poster.kind='notice' AND poster.archived=0
+          AND poster.starts_at<=NOW() AND (poster.expires_at IS NULL OR poster.expires_at>NOW())
+          AND poster.attachment_type IN ('image/jpeg','image/png','image/webp') AND OCTET_LENGTH(poster.attachment_data)>0
+        ORDER BY poster.urgent DESC,poster.starts_at DESC,poster.id DESC LIMIT ?");
+    $types=str_repeat('i',count($ids)).'i';$params=array_merge($ids,[$limit]);
+    $stmt->bind_param($types,...$params);$stmt->execute();$posters=$stmt->get_result()->fetch_all(MYSQLI_ASSOC);$stmt->close();
+    return $posters;
+}

@@ -23,7 +23,7 @@ if (!defined('BASE_URL')) {
 if (!isset($GLOBALS['conn'])) {
     $host = (string) (getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? $_SERVER['DB_HOST'] ?? 'localhost'));
     $port = (int) (getenv('DB_PORT') ?: ($_ENV['DB_PORT'] ?? $_SERVER['DB_PORT'] ?? 3306));
-    $db   = (string) (getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? $_SERVER['DB_NAME'] ?? 'myfreemangit'));
+    $db   = (string) (getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? $_SERVER['DB_NAME'] ?? 'myfreemangitbak'));
     $user = (string) (getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? $_SERVER['DB_USER'] ?? 'root'));
     $pass = (string) (getenv('DB_PASS') ?: ($_ENV['DB_PASS'] ?? $_SERVER['DB_PASS'] ?? ''));
     $GLOBALS['conn'] = new mysqli($host, $user, $pass, $db, $port);

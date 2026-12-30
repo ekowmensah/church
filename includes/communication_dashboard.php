@@ -13,3 +13,4 @@ $communicationLinks=[
 <section class="mb-4" aria-labelledby="communicationDashboardHeading"><h2 class="h5 mb-3" id="communicationDashboardHeading">Communication</h2><div class="communication-dashboard">
 <?php foreach($communicationLinks as [$key,$label,$copy,$icon,$url,$visible]):if(!$visible)continue;?><a class="communication-destination" href="<?= BASE_URL ?>/views/<?= communication_h($url) ?>"><i class="<?= $icon ?>" aria-hidden="true"></i><?= communication_badge($key,$communicationCounts[$key]) ?><strong><?= $label ?></strong><small><?= $copy ?></small></a><?php endforeach;?>
 </div></section>
+<?php require __DIR__.'/communication_noticeboard_dashboard.php'; ?>

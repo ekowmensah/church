@@ -4,13 +4,17 @@
     if(!modal||!window.jQuery)return;
     var image=document.getElementById('communicationPosterPreviewImage');
     var title=document.getElementById('communicationPosterPreviewTitle');
+    var expiryTimer=null;
     window.jQuery(modal).on('show.bs.modal',function(event){
         var trigger=event.relatedTarget;
         if(!trigger||!trigger.dataset.posterSrc){event.preventDefault();return;}
         title.textContent=trigger.dataset.posterTitle||'Poster preview';
         image.alt=title.textContent;
         image.src=trigger.dataset.posterSrc;
-    }).on('hidden.bs.modal',function(){image.removeAttribute('src');});
+        clearInterval(expiryTimer);
+        var expires=Number(trigger.dataset.posterExpires)||0;
+        if(expires)expiryTimer=setInterval(function(){if(Date.now()>=expires*1000)window.jQuery(modal).modal('hide');},1000);
+    }).on('hidden.bs.modal',function(){clearInterval(expiryTimer);image.removeAttribute('src');});
 
     var input=document.getElementById('attachment');
     var preview=document.getElementById('posterUploadPreview');
