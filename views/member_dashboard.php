@@ -348,7 +348,7 @@ if ($member_id) {
     </div>
 </section>
 
-<section class="card shadow-sm mb-4" aria-labelledby="memberCommunicationHeading"><div class="card-body d-flex flex-wrap align-items-center justify-content-between"><div><h2 class="h5 font-weight-bold mb-1" id="memberCommunicationHeading">Church Communication</h2><p class="text-muted mb-2 mb-sm-0">Find church updates, reminders, notices and programmes.</p></div><div><a class="btn btn-outline-primary btn-sm mr-2" href="<?= BASE_URL ?>/views/member_communications.php?type=announcement">Announcements</a><a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/views/member_communications.php?type=notice">Notice Board</a></div></div></section>
+<?php require __DIR__.'/../includes/communication_dashboard.php'; ?>
 
 <!-- Enhanced Statistics Cards -->
 <div class="row mb-4">

@@ -2,6 +2,7 @@
 // Get member info and church logo
 //if (session_status() === PHP_SESSION_NONE) session_start();
 
+require __DIR__.'/communication_summary.php';
 $logo_path = BASE_URL.'/logo.png';
 $member_name = $_SESSION['member_name'] ?? 'Member';
 $member_role = 'Church Member'; // Could be fetched from database
@@ -72,20 +73,6 @@ if (isset($_SESSION['member_id'])) {
               <i class="nav-icon fas fa-calendar-alt"></i>
             </div>
             <span class="nav-text">Events</span>
-            <div class="nav-indicator"></div>
-          </a>
-        </li>
-
-        <li class="nav-item"><a class="nav-link modern-nav-link" href="<?= BASE_URL ?>/views/member_communications.php?type=announcement"><div class="nav-icon-wrapper"><i class="nav-icon fas fa-bullhorn"></i></div><span class="nav-text">Announcements</span><div class="nav-indicator"></div></a></li>
-        <li class="nav-item"><a class="nav-link modern-nav-link" href="<?= BASE_URL ?>/views/member_communications.php?type=notice"><div class="nav-icon-wrapper"><i class="nav-icon fas fa-clipboard-list"></i></div><span class="nav-text">Notice Board</span><div class="nav-indicator"></div></a></li>
-
-        <li class="nav-item">
-          <a class="nav-link modern-nav-link" href="<?php echo BASE_URL; ?>/views/messages.php">
-            <div class="nav-icon-wrapper">
-              <i class="nav-icon fas fa-comments"></i>
-            </div>
-            <span class="nav-text">Church Chat</span>
-            <?php if (!empty($inAppUnreadMessages)): ?><span class="badge badge-danger ml-auto"><?= (int) $inAppUnreadMessages ?></span><?php endif; ?>
             <div class="nav-indicator"></div>
           </a>
         </li>
@@ -291,15 +278,9 @@ if (isset($_SESSION['member_id'])) {
           <i class="fas fa-comments mr-2"></i>Communication
         </li>
         
-        <li class="nav-item">
-          <a class="nav-link modern-nav-link" href="<?php echo BASE_URL; ?>/views/memberfeedback_my.php">
-            <div class="nav-icon-wrapper">
-              <i class="nav-icon fas fa-comment-dots"></i>
-            </div>
-            <span class="nav-text">Feedback & Chat</span>
-            <div class="nav-indicator"></div>
-          </a>
-        </li>
+        <?php foreach ([['announcement','Announcements','fa-bullhorn','member_communications.php?type=announcement'],['notice','Noticeboard','fa-thumbtack','member_communications.php?type=notice'],['chat','Church Chat','fa-comments','messages.php'],['feedback','Feedbacks','fa-comment-dots','communication_feedback.php']] as [$key,$label,$icon,$url]): ?>
+        <li class="nav-item"><a class="nav-link modern-nav-link" href="<?= BASE_URL ?>/views/<?= communication_h($url) ?>"><div class="nav-icon-wrapper"><i class="nav-icon fas <?= $icon ?>"></i></div><span class="nav-text"><?= $label ?></span><?= communication_badge($key,$communicationCounts[$key]) ?><div class="nav-indicator"></div></a></li>
+        <?php endforeach; ?>
         <!-- Logout Section -->
         <li class="nav-item" style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
           <a class="nav-link modern-nav-link logout-link" href="<?php echo BASE_URL; ?>/logout.php">

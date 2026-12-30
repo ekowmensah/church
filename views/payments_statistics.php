@@ -7,6 +7,7 @@ require_once '../helpers/auth.php';
 require_once '../helpers/permissions_v2.php';
 require_once '../helpers/csrf.php';
 require_once '../helpers/payment_report_context.php';
+require_once __DIR__.'/../services/CashDenominationService.php';
 
 // Only allow logged-in users
 if (!is_logged_in()) {
@@ -245,7 +246,7 @@ $entry_coins_total = 0;
 $cheque_entry = ['count' => 0, 'total' => 0.00, 'details' => ''];
 $analysis_history = [];
 $analysis_cashiers = [];
-$historySource = "(SELECT analysis.id, analysis.analysis_date, analysis.created_by AS cashier_id, user_account.name AS cashier_name, user_account.church_id, analysis.payment_mode, analysis.denomination_data, analysis.notes_total, analysis.coins_total, analysis.denomination_total, analysis.cheque_count, analysis.cheque_total, analysis.status, analysis.created_at, analysis.updated_at FROM payment_analyses analysis JOIN users user_account ON user_account.id = analysis.created_by)";
+$historySource = "(SELECT analysis.id, analysis.analysis_date, analysis.created_by AS cashier_id, user_account.name AS cashier_name, user_account.church_id, analysis.payment_mode, analysis.denomination_data, analysis.notes_total, analysis.coins_total, analysis.denomination_total, analysis.cheque_count, analysis.cheque_total, analysis.status, analysis.approved_by, analysis.approved_at, analysis.created_at, analysis.updated_at FROM payment_analyses analysis JOIN users user_account ON user_account.id = analysis.created_by)";
 $analysis_cashier_filter = $can_review_cash_analyses ? max(0, (int) ($_GET['cashier_id'] ?? 0)) : 0;
 
 try {
@@ -361,7 +362,7 @@ foreach ($analysis_history as $row) {
     foreach (['denomination_total','notes_total','coins_total'] as $field) $cashGroups[$key][$field] += (float)$row[$field];
     $counts = json_decode((string)($row['denomination_data'] ?? ''), true); $counts = is_array($counts) ? $counts : [];
     foreach ($counts as $label => $quantity) $cashGroups[$key]['counts'][$label] = ($cashGroups[$key]['counts'][$label] ?? 0) + max(0, (int)$quantity);
-    $cashGroups[$key]['submissions'][] = ['id'=>(int)$row['id'], 'created_at'=>$row['created_at'], 'denominations'=>$counts, 'total'=>(float)$row['denomination_total']];
+    $cashGroups[$key]['submissions'][] = ['id'=>(int)$row['id'], 'created_at'=>$row['created_at'], 'denominations'=>$counts, 'total'=>(float)$row['denomination_total'], 'status'=>$row['status'], 'can_manage'=>$can_manage_analysis && CashDenominationService::canManage($row,$current_user_id,$is_super_admin), 'revision'=>CashDenominationService::revision($row)];
     if ($row['updated_at'] > $cashGroups[$key]['updated_at']) $cashGroups[$key]['updated_at'] = $row['updated_at'];
 }
 $cashAnalysisSummary = ['submissions' => $cashSubmissionCount, 'matched' => 0, 'short' => 0, 'over' => 0, 'variance' => 0.0];
@@ -725,7 +726,7 @@ ob_start();
                     <td class="text-right stats-amount <?= $isCashAnalysis && abs($cashDifference) >= 0.01 ? ($cashDifference < 0 ? 'stats-variance--short' : 'stats-variance--over') : '' ?>"><?= $isCashAnalysis ? ($cashDifference > 0 ? '+' : '') . '₵' . number_format($cashDifference, 2) : '-' ?></td>
                     <td><span class="badge badge-<?= $reconciliationClass ?>"><?= $reconciliationLabel ?></span></td>
                     <td class="text-nowrap"><?= htmlspecialchars(date('j M Y H:i', strtotime($history['updated_at']))) ?></td>
-                    <td><?php if ($isCashAnalysis && $denominationCounts): ?><button type="button" class="btn btn-sm btn-outline-primary stats-count-button" data-toggle="modal" data-target="#cashDenominationModal" data-cashier="<?= htmlspecialchars($history['cashier_name'], ENT_QUOTES, 'UTF-8') ?>" data-date="<?= htmlspecialchars(date('j M Y', strtotime($history['analysis_date'])), ENT_QUOTES, 'UTF-8') ?>" data-notes-total="<?= htmlspecialchars((string) $history['notes_total'], ENT_QUOTES, 'UTF-8') ?>" data-coins-total="<?= htmlspecialchars((string) $history['coins_total'], ENT_QUOTES, 'UTF-8') ?>" data-cash-total="<?= htmlspecialchars((string) $history['denomination_total'], ENT_QUOTES, 'UTF-8') ?>" data-denominations="<?= htmlspecialchars(json_encode($denominationCounts), ENT_QUOTES, 'UTF-8') ?>" data-submissions="<?= htmlspecialchars(json_encode($history['submissions']), ENT_QUOTES, 'UTF-8') ?>"><i class="fas fa-list-ul mr-1"></i>View submissions</button><?php else: ?>-<?php endif; ?></td>
+                    <td><?php if ($isCashAnalysis && $denominationCounts): ?><button type="button" class="btn btn-sm btn-outline-primary stats-count-button" data-toggle="modal" data-target="#cashDenominationModal" data-analysis-date="<?= htmlspecialchars($history['analysis_date'], ENT_QUOTES, 'UTF-8') ?>" data-posted-total="<?= htmlspecialchars((string)$history['posted_cash_total'], ENT_QUOTES, 'UTF-8') ?>" data-cashier="<?= htmlspecialchars($history['cashier_name'], ENT_QUOTES, 'UTF-8') ?>" data-date="<?= htmlspecialchars(date('j M Y', strtotime($history['analysis_date'])), ENT_QUOTES, 'UTF-8') ?>" data-notes-total="<?= htmlspecialchars((string) $history['notes_total'], ENT_QUOTES, 'UTF-8') ?>" data-coins-total="<?= htmlspecialchars((string) $history['coins_total'], ENT_QUOTES, 'UTF-8') ?>" data-cash-total="<?= htmlspecialchars((string) $history['denomination_total'], ENT_QUOTES, 'UTF-8') ?>" data-denominations="<?= htmlspecialchars(json_encode($denominationCounts), ENT_QUOTES, 'UTF-8') ?>" data-submissions="<?= htmlspecialchars(json_encode($history['submissions']), ENT_QUOTES, 'UTF-8') ?>"><i class="fas fa-list-ul mr-1"></i>View submissions</button><?php else: ?>-<?php endif; ?></td>
                 </tr>
                 <?php endforeach; endif; ?>
                 </tbody>
@@ -754,7 +755,7 @@ ob_start();
                         <tfoot><tr><th colspan="2">Total counted</th><th class="text-right amount-cell" id="cashDenominationTableTotal">₵0.00</th></tr></tfoot>
                     </table>
                 </div>
-                <h6 class="font-weight-bold mt-4">Individual submissions</h6><div id="cashIndividualSubmissions"></div>
+                <h6 class="font-weight-bold mt-4">Individual submissions</h6><p class="small text-muted">Manage each submission separately. Approved submissions can be changed only by a Super Admin.</p><div id="cashSubmissionMessage" role="alert"></div><div id="cashIndividualSubmissions"></div>
             </div>
         </div>
     </div>
@@ -775,7 +776,7 @@ ob_start();
    </button>
 </div>
                      <div class="modal-body">
-                       <form method="post" id="denomForm" autocomplete="off">
+                       <form method="post" id="denomForm" autocomplete="off"><div id="analysisEditContext" class="alert alert-info d-none"></div>
                          <!-- Payment Method Selection -->
                          <div class="form-group mb-3">
                            <label class="font-weight-bold">Payment Method</label>
@@ -793,7 +794,7 @@ ob_start();
 
                          <!-- Cash Denomination Analysis -->
                          <div id="cashAnalysis" class="payment-method-content">
-                           <div class="alert alert-info">
+                           <div class="alert alert-info" id="cashSubmissionGuidance">
                              <i class="fas fa-info-circle mr-2"></i>Enter denominations for this submission only. Each submission is added to your daily total.
                            </div>
                            <div class="row">
@@ -817,7 +818,7 @@ ob_start();
                                      <?php foreach ($col as $d): $label = $d['label']; ?>
                                          <tr>
                                              <td><?= htmlspecialchars($label) ?></td>
-                                             <td class="text-center"><input type="number" min="0" name="denom[<?= htmlspecialchars($label) ?>]" class="form-control form-control-sm denom-qty text-center" style="width:60px;display:inline-block;" value="" /></td>
+                                             <td class="text-center"><input type="number" min="0" max="9999999" step="1" name="denom[<?= htmlspecialchars($label) ?>]" class="form-control form-control-sm denom-qty text-center" style="width:60px;display:inline-block;" value="" /></td>
                                              <td class="text-right">₵<span class="denom-value" data-label="<?= htmlspecialchars($label) ?>">0.00</span></td>
                                          </tr>
                                      <?php endforeach; ?>
@@ -958,6 +959,7 @@ ob_start();
 <script>
 // Live denomination calculation (only inside modal)
 const denomData = <?= json_encode($denominations) ?>;
+let editingCashSubmission = null;
 function updateDenomTotals() {
     let total = 0;
     let notesTotal = 0;
@@ -985,7 +987,9 @@ function updateDenomTotals() {
         echo "expected = " . floatval($analysis_cash_total) . ";";
         ?>
         totalCell.parentElement.classList.remove('bg-danger','bg-warning','bg-success','text-white','text-dark');
-        const cumulative = total + <?= json_encode(array_sum(array_map(static function ($r) use ($date, $current_user_id) { return $r['payment_mode'] === 'cash' && $r['analysis_date'] === $date && (int)$r['cashier_id'] === $current_user_id ? (float)$r['denomination_total'] : 0; }, $analysis_history))) ?>;
+        const priorTotal = editingCashSubmission ? editingCashSubmission.dailyTotal - editingCashSubmission.total : <?= json_encode(array_sum(array_map(static function ($r) use ($date, $current_user_id) { return $r['payment_mode'] === 'cash' && $r['analysis_date'] === $date && (int)$r['cashier_id'] === $current_user_id ? (float)$r['denomination_total'] : 0; }, $analysis_history))) ?>;
+        const cumulative = total + priorTotal;
+        if (editingCashSubmission) expected = editingCashSubmission.postedTotal;
         if (Math.abs(cumulative-expected) < 0.01) {
             totalCell.parentElement.classList.add('bg-success','text-white');
         } else if (cumulative < expected) {
@@ -1012,7 +1016,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (selectedMode === 'cash') {
                 cashAnalysis.style.display = 'block';
                 totalRow.style.display = 'flex';
-                modalTitle.textContent = 'Cash Denomination Analysis';
+                modalTitle.textContent = editingCashSubmission ? 'Edit denomination submission' : 'Cash Denomination Analysis';
                 // Re-initialize denomination calculations
                 initializeDenomInputs();
             } else if (selectedMode === 'cheque') {
@@ -1026,9 +1030,22 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize denomination inputs
     function initializeDenomInputs() {
         document.querySelectorAll('.denom-qty').forEach(function(inp) {
+            inp.removeEventListener('input', updateDenomTotals);
             inp.addEventListener('input', updateDenomTotals);
         });
     }
+
+    $('#denomModal').on('show.bs.modal', function(event) {
+        if (event.relatedTarget) {
+            editingCashSubmission = null;
+            $('.denom-qty').val('');
+            $('input[name="payment_mode"]').prop('disabled',false);
+        }
+        $('#analysisMessage').empty();
+        $('#analysisEditContext').toggleClass('d-none',!editingCashSubmission).text(editingCashSubmission ? 'Editing submission #' + editingCashSubmission.id + ' | ' + editingCashSubmission.date + ' | ' + editingCashSubmission.cashier : '');
+        $('#saveAnalysisBtn').html('<i class="fas fa-save mr-1"></i>' + (editingCashSubmission ? 'Save changes' : 'Save Analysis'));
+        $('#cashSubmissionGuidance').text(editingCashSubmission ? 'Update quantities for this submission. The daily summary will be recalculated.' : 'Enter denominations for this submission only. Each submission is added to your daily total.');
+    });
 
     // Always initialize modal total to red on open
     $('#denomModal').on('shown.bs.modal', function() {
@@ -1036,7 +1053,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const modalTitle = document.getElementById('denomModalLabel');
         
         if (selectedMode === 'cash') {
-            modalTitle.textContent = 'Cash Denomination Analysis';
+            modalTitle.textContent = editingCashSubmission ? 'Edit denomination submission' : 'Cash Denomination Analysis';
             initializeDenomInputs();
             // Set total cell to red by default (0)
             let totalCell = document.getElementById('denom-total');
@@ -1057,7 +1074,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const btn = $(this);
         const originalHtml = btn.html();
         const selectedMode = $('input[name="payment_mode"]:checked').val();
-        const currentDate = '<?= $date ?>';
+        const currentDate = editingCashSubmission ? editingCashSubmission.date : '<?= $date ?>';
         
         // Disable button and show loading
         btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Saving...');
@@ -1065,7 +1082,8 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Prepare form data
         const formData = new FormData();
-        formData.append('action', 'save');
+        formData.append('action', editingCashSubmission ? 'update' : 'save');
+        if (editingCashSubmission) { formData.append('id', editingCashSubmission.id); formData.append('revision', editingCashSubmission.revision); }
         formData.append('csrf_token', <?= json_encode(csrf_token()) ?>);
         formData.append('date', currentDate);
         formData.append('payment_mode', selectedMode);
@@ -1181,12 +1199,34 @@ document.addEventListener('DOMContentLoaded', function() {
         let submissions = [];
         try { submissions = JSON.parse(trigger.getAttribute('data-submissions') || '[]'); } catch (error) {}
         const $list = $('#cashIndividualSubmissions').empty();
+        $('#cashSubmissionMessage').empty();
         submissions.forEach(function (submission, index) {
             const $card = $('<div class="border rounded p-2 mb-2">');
             $card.append($('<strong>').text('Submission ' + (index + 1) + ' - ' + (submission.created_at || '') + ' - ' + formatCurrency(submission.total)));
             const $table = $('<table class="table table-sm mb-0"><thead><tr><th>Denomination</th><th class="text-right">Quantity</th><th class="text-right">Amount</th></tr></thead><tbody></tbody></table>');
             denomData.forEach(function (denom) { const quantity = Math.max(0, parseInt((submission.denominations || {})[denom.label], 10) || 0); if (!quantity) return; const $row = $('<tr>'); $row.append($('<td>').text(denom.label), $('<td class="text-right">').text(quantity), $('<td class="text-right">').text(formatCurrency(quantity * Number(denom.value)))); $table.find('tbody').append($row); });
-            $card.append($table); $list.append($card);
+            $card.append($table);
+            if (submission.can_manage) {
+                const $actions = $('<div class="d-flex justify-content-end mt-2">');
+                $('<button type="button" class="btn btn-sm btn-outline-primary mr-2"><i class="fas fa-pen mr-1"></i>Edit</button>').on('click',function(){
+                    editingCashSubmission={id:submission.id,revision:submission.revision,total:Number(submission.total),date:trigger.getAttribute('data-analysis-date'),cashier:trigger.getAttribute('data-cashier'),dailyTotal:Number(trigger.getAttribute('data-cash-total')),postedTotal:Number(trigger.getAttribute('data-posted-total'))};
+                    $('.denom-qty').each(function(){ const match=this.name.match(/^denom\[(.*)\]$/); this.value=match ? Number((submission.denominations||{})[match[1]]||0) : 0; });
+                    $('input[name="payment_mode"][value="cash"]').prop('checked',true);
+                    $('input[name="payment_mode"]').prop('disabled',true);
+                    $('#cashAnalysis').show();$('#chequeAnalysis').hide();$('#totalRow').css('display','flex');
+                    $('#cashDenominationModal').one('hidden.bs.modal',function(){$('#denomModal').modal('show');}).modal('hide');
+                }).appendTo($actions);
+                $('<button type="button" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash mr-1"></i>Delete</button>').on('click',function(){
+                    if(!window.confirm('Delete denomination submission #' + submission.id + '? The counted totals will be recalculated.'))return;
+                    const $button=$(this);$button.prop('disabled',true);$('#cashSubmissionMessage').empty();
+                    $.ajax({url:'ajax_payment_analysis.php',type:'POST',dataType:'json',data:{action:'delete',id:submission.id,revision:submission.revision,csrf_token:<?= json_encode(csrf_token()) ?>}})
+                        .done(function(response){if(response.success){location.reload();return;}$('#cashSubmissionMessage').addClass('alert alert-danger').text(response.error||'Unable to delete this submission.');})
+                        .fail(function(xhr){$('#cashSubmissionMessage').addClass('alert alert-danger').text((xhr.responseJSON||{}).error||'Unable to delete this submission.');})
+                        .always(function(){$button.prop('disabled',false);});
+                }).appendTo($actions);
+                $card.append($actions);
+            }
+            $list.append($card);
         });
 
     });

@@ -20,15 +20,13 @@ $stmt->close();
 // Get user permissions
 $user_permissions = $is_super_admin ? null : array_values(array_filter(array_column(get_user_permissions(), 'name')));
 
-// Add publishing to the existing Communication group using the same permission as its page.
-$communicationUrl = 'views/church_communications.php';
-$communicationPresent = false;
-foreach ($menu['Communication'] ?? [] as $communicationItem) {
-  if (($communicationItem['url'] ?? '') === $communicationUrl) { $communicationPresent = true; break; }
-}
-if (!$communicationPresent) {
-  $menu['Communication'][] = ['url' => $communicationUrl, 'label' => 'Announcements & Notices', 'icon' => 'fas fa-bullhorn', 'permission_name' => 'edit_church'];
-}
+require __DIR__.'/communication_summary.php';
+$menu['Communication'] = [
+ ['url'=>'views/church_communications.php?type=announcement','label'=>'Announcements','icon'=>'fas fa-bullhorn','permission_name'=>'edit_church','communication_key'=>'announcement'],
+ ['url'=>'views/church_communications.php?type=notice','label'=>'Noticeboard','icon'=>'fas fa-thumbtack','permission_name'=>'edit_church','communication_key'=>'notice'],
+ ['url'=>'views/messages.php','label'=>'Church Chat','icon'=>'fas fa-comments','permission_name'=>'use_in_app_messages','communication_key'=>'chat'],
+ ['url'=>'views/communication_feedback.php','label'=>'Feedbacks','icon'=>'fas fa-comment-dots','permission_name'=>'view_feedback_report','communication_key'=>'feedback']
+];
 
 $hasCashReviewMenuItem = false;
 foreach ($menu as $items) {
@@ -426,7 +424,7 @@ $current_url = $_SERVER['REQUEST_URI'] ?? '';
             <li class="nav-item">
               <a href="<?php echo BASE_URL . '/' . $item['url']; ?>" class="nav-link<?php echo $is_active ? ' active' : ''; ?>">
                 <i class="nav-icon <?php echo htmlspecialchars($item['icon']); ?>"></i>
-                <p><?php echo htmlspecialchars($item['label']); ?></p>
+                <p><?php echo htmlspecialchars($item['label']); ?><?php if(isset($item['communication_key']))echo communication_badge($item['communication_key'],$communicationCounts[$item['communication_key']]); ?></p>
               </a>
             </li>
           <?php endforeach; ?>

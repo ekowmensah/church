@@ -1263,6 +1263,8 @@ ob_start();
             </div>
         <?php endif; ?>
     </section>
+    <?php require __DIR__.'/../includes/communication_dashboard.php'; ?>
+
 
     <?php if ($is_cashier && $can_view_payment_dashboard): ?>
         <section class="dashboard-stat-grid">

@@ -1,0 +1,59 @@
+<?php
+require_once __DIR__.'/../config/config.php';
+require_once __DIR__.'/../services/CashDenominationService.php';
+
+function expect_cash_change(bool $condition,string $message): void {
+    if(!$condition)throw new RuntimeException($message);
+}
+function reject_cash_change(callable $operation,string $message): void {
+    try{$operation();}catch(InvalidArgumentException $e){return;}
+    throw new RuntimeException($message);
+}
+
+// Shadow the real tables on this connection: no saved cashier records are changed.
+foreach(['payment_analyses','payment_analysis_changes'] as $table){
+    $ddl=$conn->query("SHOW CREATE TABLE `$table`")->fetch_row()[1];
+    $ddl=preg_replace('/^CREATE TABLE /','CREATE TEMPORARY TABLE ',$ddl);
+    $ddl=preg_replace('/,\s*CONSTRAINT `[^`]+` FOREIGN KEY[^\n]+/','',$ddl);
+    $conn->query($ddl);
+}
+$conn->query("INSERT INTO payment_analyses(id,analysis_date,payment_mode,created_by,denomination_data,denomination_total,notes_total,coins_total,status,submission_token) VALUES(1,'2026-12-30','cash',11,'{\"200 Note\":2,\"0.50p\":3}',401.50,400,1.50,'submitted','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'),(2,'2026-12-30','cash',11,'{\"100 Note\":1}',100,100,0,'approved','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')");
+$conn->query("UPDATE payment_analyses SET approved_by=22,approved_at=NOW() WHERE id=2");
+$load=static function(int $id)use($conn):?array{return $conn->query('SELECT * FROM payment_analyses WHERE id='.$id)->fetch_assoc();};
+$cashier=new CashDenominationService($conn,11,false);
+$otherCashier=new CashDenominationService($conn,22,false);
+$admin=new CashDenominationService($conn,99,true);
+$original=$load(1);$revision=CashDenominationService::revision($original);
+$alias=$original;$alias['cashier_id']=$alias['created_by'];unset($alias['created_by']);
+expect_cash_change($revision===CashDenominationService::revision($alias),'History rows must use the same revision as server records.');
+$cashier->update(1,$revision,['100 Note'=>'3','0.20p'=>'1']);
+$edited=$load(1);
+expect_cash_change((float)$edited['denomination_total']===300.2&&(float)$edited['notes_total']===300.0&&(float)$edited['coins_total']===0.2,'Edited amounts do not reconcile.');
+expect_cash_change((int)$edited['created_by']===11&&$edited['analysis_date']==='2026-12-30','Editing changed submission ownership or date.');
+expect_cash_change((int)$conn->query('SELECT COUNT(*) n FROM payment_analyses')->fetch_assoc()['n']===2,'Editing created an extra submission.');
+reject_cash_change(fn()=>$cashier->update(1,$revision,['100 Note'=>'4']),'Stale edits must be rejected.');
+$fresh=CashDenominationService::revision($edited);
+reject_cash_change(fn()=>$otherCashier->update(1,$fresh,['100 Note'=>'4']),'Another cashier edited the submission.');
+reject_cash_change(fn()=>$otherCashier->delete(1,$fresh),'Another cashier deleted the submission.');
+$approved=$load(2);$approvedRevision=CashDenominationService::revision($approved);
+reject_cash_change(fn()=>$cashier->update(2,$approvedRevision,['100 Note'=>'2']),'Cashier changed an approved submission.');
+reject_cash_change(fn()=>$cashier->delete(2,$approvedRevision),'Cashier deleted an approved submission.');
+$admin->update(2,$approvedRevision,['100 Note'=>'2']);
+$amended=$load(2);expect_cash_change($amended['status']==='submitted'&&$amended['approved_by']===null&&$amended['approved_at']===null,'Admin correction retained a stale approval.');
+$cashier->delete(1,$fresh);
+expect_cash_change($load(1)===null&&(float)$load(2)['denomination_total']===200.0,'Deletion affected the wrong submission.');
+$changes=$conn->query('SELECT * FROM payment_analysis_changes ORDER BY id')->fetch_all(MYSQLI_ASSOC);
+expect_cash_change(count($changes)===3&&$changes[2]['action']==='delete'&&$changes[2]['updated_data']===null,'Audit history is incomplete.');
+expect_cash_change(json_decode($changes[2]['previous_data'],true)['denomination_data']===$edited['denomination_data'],'Deleted denomination details were not retained.');
+reject_cash_change(fn()=>CashDenominationService::normalize(['100 Note'=>'-1']),'Negative quantities accepted.');
+reject_cash_change(fn()=>CashDenominationService::normalize(['100 Note'=>'1.5']),'Fractional quantities accepted.');
+reject_cash_change(fn()=>CashDenominationService::normalize(['Unknown'=>'1']),'Unknown denomination accepted.');
+reject_cash_change(fn()=>CashDenominationService::normalize(['100 Note'=>'0']),'Empty cash total accepted.');
+
+// An audit failure must roll back the monetary change.
+$beforeFailure=$load(2);
+$conn->query('DROP TEMPORARY TABLE payment_analysis_changes');
+$conn->query('CREATE TEMPORARY TABLE payment_analysis_changes(id INT) ENGINE=InnoDB');
+$failed=false;try{$admin->update(2,CashDenominationService::revision($beforeFailure),['100 Note'=>'7']);}catch(Throwable $e){$failed=true;}
+expect_cash_change($failed&&$load(2)['denomination_data']===$beforeFailure['denomination_data'],'A failed audit did not roll back the edit.');
+echo "PASS: denomination edits, deletion, ownership, approvals, stale submissions, validation, audit and rollback.\n";

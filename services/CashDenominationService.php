@@ -1,0 +1,79 @@
+<?php
+
+final class CashDenominationService
+{
+    private mysqli $conn;
+    private int $actorId;
+    private bool $superAdmin;
+
+    public function __construct(mysqli $conn, int $actorId, bool $superAdmin)
+    {
+        if ($actorId<=0) throw new InvalidArgumentException('Back-office authentication is required.');
+        $this->conn=$conn;$this->actorId=$actorId;$this->superAdmin=$superAdmin;
+    }
+
+    public static function normalize(array $quantities): array
+    {
+        $values=['200 Note'=>20000,'100 Note'=>10000,'50 Note'=>5000,'20 Note'=>2000,'10 Note'=>1000,'5 Note'=>500,'2 Note'=>200,'1 Note'=>100,'2 Coin'=>200,'1 Coin'=>100,'0.50p'=>50,'0.20p'=>20,'0.10p'=>10];
+        $counts=[];$notes=0;$coins=0;
+        foreach($quantities as $label=>$quantity){
+            if(!isset($values[$label])||!is_scalar($quantity)||!preg_match('/^\d{1,7}$/',(string)$quantity))throw new InvalidArgumentException('Enter non-negative whole-number quantities for valid denominations.');
+            $counts[$label]=(int)$quantity;
+            if(str_ends_with($label,'Note'))$notes+=(int)$quantity*$values[$label];else $coins+=(int)$quantity*$values[$label];
+        }
+        if($notes+$coins<=0||$notes+$coins>9999999999)throw new InvalidArgumentException('Enter a cash amount between 0.01 and 99,999,999.99.');
+        return ['counts'=>$counts,'json'=>json_encode($counts,JSON_THROW_ON_ERROR),'notes'=>$notes/100,'coins'=>$coins/100,'total'=>($notes+$coins)/100];
+    }
+
+    public static function canManage(array $record,int $actorId,bool $superAdmin): bool
+    {
+        return ($record['payment_mode']??'')==='cash'
+            && ($superAdmin||((int)($record['created_by']??$record['cashier_id']??0)===$actorId
+                && ($record['status']??'')!=='approved'&&empty($record['approved_at'])&&empty($record['approved_by'])));
+    }
+
+    public static function revision(array $record): string
+    {
+        $snapshot=[];
+        foreach(['id','analysis_date','payment_mode','denomination_data','denomination_total','notes_total','coins_total','status','approved_at','approved_by','updated_at'] as $key)$snapshot[$key]=$record[$key]??null;
+        $snapshot['id']=(int)$snapshot['id'];
+        $snapshot['approved_by']=$snapshot['approved_by']===null?null:(int)$snapshot['approved_by'];
+        $snapshot['created_by']=(int)($record['created_by']??$record['cashier_id']??0);
+        return hash('sha256',json_encode($snapshot,JSON_THROW_ON_ERROR));
+    }
+
+    public function update(int $id,string $revision,array $quantities): array
+    {
+        $values=self::normalize($quantities);
+        return $this->mutate($id,$revision,$values);
+    }
+
+    public function delete(int $id,string $revision): array
+    {
+        return $this->mutate($id,$revision,null);
+    }
+
+    private function mutate(int $id,string $revision,?array $values): array
+    {
+        if($id<=0||!preg_match('/^[a-f0-9]{64}$/',$revision))throw new InvalidArgumentException('Reload the page before changing this submission.');
+        $this->conn->begin_transaction();
+        try{
+            $stmt=$this->conn->prepare('SELECT * FROM payment_analyses WHERE id=? FOR UPDATE');$stmt->bind_param('i',$id);$stmt->execute();$record=$stmt->get_result()->fetch_assoc();$stmt->close();
+            if(!$record||!self::canManage($record,$this->actorId,$this->superAdmin))throw new InvalidArgumentException('Submission not found or you do not have permission to change it. Approved submissions require a Super Admin.');
+            if(!hash_equals(self::revision($record),$revision))throw new InvalidArgumentException('This submission has changed. Reload the page before trying again.');
+            if($values!==null){
+                $stmt=$this->conn->prepare("UPDATE payment_analyses SET denomination_data=?,denomination_total=?,notes_total=?,coins_total=?,status='submitted',approved_by=NULL,approved_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND payment_mode='cash'");
+                $stmt->bind_param('sdddi',$values['json'],$values['total'],$values['notes'],$values['coins'],$id);$stmt->execute();$stmt->close();
+                $after=['denomination_data'=>$values['counts'],'denomination_total'=>$values['total'],'notes_total'=>$values['notes'],'coins_total'=>$values['coins'],'status'=>'submitted'];
+            }else{
+                $stmt=$this->conn->prepare("DELETE FROM payment_analyses WHERE id=? AND payment_mode='cash'");$stmt->bind_param('i',$id);$stmt->execute();$stmt->close();$after=null;
+            }
+            $action=$values!==null?'update':'delete';
+            $beforeJson=json_encode($record,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
+            $afterJson=$after===null?null:json_encode($after,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
+            $stmt=$this->conn->prepare('INSERT INTO payment_analysis_changes(analysis_id,changed_by,action,previous_data,updated_data) VALUES(?,?,?,?,?)');
+            $stmt->bind_param('iisss',$id,$this->actorId,$action,$beforeJson,$afterJson);$stmt->execute();$stmt->close();
+            $this->conn->commit();return ['success'=>true,'message'=>$values!==null?'Denomination submission updated.':'Denomination submission deleted.'];
+        }catch(Throwable $e){$this->conn->rollback();throw $e;}
+    }
+}

@@ -4,17 +4,18 @@
  * Handles saving, retrieving, and managing payment analyses
  */
 
-session_start();
+if (session_status()===PHP_SESSION_NONE) session_start();
 require_once __DIR__.'/../config/config.php';
 require_once __DIR__.'/../helpers/auth.php';
 require_once __DIR__.'/../helpers/permissions_v2.php';
 require_once __DIR__.'/../helpers/csrf.php';
+require_once __DIR__.'/../services/CashDenominationService.php';
 
 // Set JSON header
 header('Content-Type: application/json');
 
 // Authentication check
-if (!is_logged_in()) {
+if (!is_logged_in() || empty($_SESSION['user_id'])) {
     http_response_code(401);
     echo json_encode(['success' => false, 'error' => 'Unauthorized']);
     exit;
@@ -36,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_is_valid($_POST['csrf_token']
     echo json_encode(['success' => false, 'error' => 'Invalid or expired session token. Refresh the page and try again.']);
     exit;
 }
-if (in_array($action, ['save', 'delete'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+if (in_array($action, ['save', 'update', 'delete'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Use the protected POST action.']);
     exit;
@@ -56,7 +57,13 @@ try {
             getAnalyses($conn, $current_user_id, $is_super_admin);
             break;
         case 'delete':
-            deleteAnalysis($conn, $current_user_id, $is_super_admin);
+            $service=new CashDenominationService($conn,(int)$current_user_id,$is_super_admin);
+            echo json_encode($service->delete((int)($_POST['id']??0),(string)($_POST['revision']??'')));
+            break;
+        case 'update':
+            $service=new CashDenominationService($conn,(int)$current_user_id,$is_super_admin);
+            if(!is_array($_POST['denom']??null))throw new InvalidArgumentException('Enter valid denomination quantities.');
+            echo json_encode($service->update((int)($_POST['id']??0),(string)($_POST['revision']??''),$_POST['denom']));
             break;
         default:
             http_response_code(400);
@@ -91,16 +98,8 @@ function saveAnalysis($conn, $user_id) {
         $denominations = $_POST['denom'] ?? [];
         $token = (string) ($_POST['submission_token'] ?? '');
         if (!is_array($denominations) || !preg_match('/^[a-f0-9]{32}$/', $token)) throw new InvalidArgumentException('Invalid cash submission. Refresh the page and try again.');
-        $values = ['200 Note'=>20000, '100 Note'=>10000, '50 Note'=>5000, '20 Note'=>2000, '10 Note'=>1000, '5 Note'=>500, '2 Note'=>200, '1 Note'=>100, '2 Coin'=>200, '1 Coin'=>100, '0.50p'=>50, '0.20p'=>20, '0.10p'=>10];
-        $normalized = []; $notesCents = 0; $coinsCents = 0;
-        foreach ($denominations as $label => $quantity) {
-            if (!isset($values[$label]) || !is_scalar($quantity) || !preg_match('/^\d{1,7}$/', (string)$quantity)) throw new InvalidArgumentException('Enter non-negative whole-number quantities for valid denominations.');
-            $quantity = (int)$quantity; $normalized[$label] = $quantity;
-            if (str_ends_with($label, 'Note')) $notesCents += $quantity * $values[$label]; else $coinsCents += $quantity * $values[$label];
-        }
-        $totalCents = $notesCents + $coinsCents;
-        if ($totalCents <= 0 || $totalCents > 9999999999) throw new InvalidArgumentException('Enter a cash amount between 0.01 and 99,999,999.99.');
-        $denomJson = json_encode($normalized, JSON_THROW_ON_ERROR); $total = $totalCents / 100; $notes = $notesCents / 100; $coins = $coinsCents / 100;
+        $cash=CashDenominationService::normalize($denominations);
+        $normalized=$cash['counts'];$denomJson=$cash['json'];$total=$cash['total'];$notes=$cash['notes'];$coins=$cash['coins'];
         try {
             $stmt = $conn->prepare("INSERT INTO payment_analyses (analysis_date,payment_mode,created_by,denomination_data,denomination_total,notes_total,coins_total,status,submission_token) VALUES (?,'cash',?,?,?,?,?,'submitted',?)");
             $stmt->bind_param('sisddds', $date, $user_id, $denomJson, $total, $notes, $coins, $token); $stmt->execute(); $stmt->close();
@@ -198,34 +197,4 @@ function getAnalyses($conn, $user_id, $is_super_admin) {
         'analyses' => $analyses,
         'count' => count($analyses)
     ]);
-}
-
-/**
- * Delete payment analysis
- */
-function deleteAnalysis($conn, $user_id, $is_super_admin) {
-    $analysis_id = intval($_POST['id'] ?? 0);
-    
-    if (!$analysis_id) {
-        throw new Exception('Invalid analysis ID');
-    }
-    
-    // Check ownership or admin status
-    if ($is_super_admin) {
-        $stmt = $conn->prepare("DELETE FROM payment_analyses WHERE id = ?");
-        $stmt->bind_param('i', $analysis_id);
-    } else {
-        $stmt = $conn->prepare("DELETE FROM payment_analyses WHERE id = ? AND created_by = ?");
-        $stmt->bind_param('ii', $analysis_id, $user_id);
-    }
-    
-    $stmt->execute();
-    $affected = $stmt->affected_rows;
-    $stmt->close();
-    
-    if ($affected > 0) {
-        echo json_encode(['success' => true, 'message' => 'Analysis deleted successfully']);
-    } else {
-        throw new Exception('Analysis not found or you do not have permission to delete it');
-    }
 }
