@@ -349,6 +349,7 @@ if ($member_id) {
 </section>
 
 <?php require __DIR__.'/../includes/communication_dashboard.php'; ?>
+<?php require __DIR__.'/../includes/communication_noticeboard_dashboard.php'; ?>
 
 <!-- Enhanced Statistics Cards -->
 <div class="row mb-4">

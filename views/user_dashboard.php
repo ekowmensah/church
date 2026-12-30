@@ -1264,6 +1264,7 @@ ob_start();
         <?php endif; ?>
     </section>
     <?php require __DIR__.'/../includes/communication_dashboard.php'; ?>
+    <?php // require __DIR__.'/../includes/communication_noticeboard_dashboard.php'; ?>
 
 
     <?php if ($is_cashier && $can_view_payment_dashboard): ?>
