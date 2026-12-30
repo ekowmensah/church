@@ -67,10 +67,34 @@ reject_cash_change(fn()=>$cashier->history(1),'Deleted submission exposed as act
 expect_cash_change($admin->history(2)['current']['total']===41.0,'Super Admin cannot read history.');
 expect_cash_change((float)$conn->query('SELECT SUM(denomination_total) FROM payment_analyses')->fetch_row()[0]===41.0,'Superseded versions were included in cash totals.');
 
+// Checking is church-scoped, checks the reviewed revision, and locks cashier writes.
+$beforeCheck=$load(2);$checkRevision=CashDenominationService::revision($beforeCheck);
+reject_cash_change(fn()=>$cashier->markChecked(2,$checkRevision),'Cashier checked without reviewer authorization.');
+reject_cash_change(fn()=>$otherCashier->markChecked(2,$checkRevision,2),'Reviewer checked another church submission.');
+reject_cash_change(fn()=>$otherCashier->markChecked(2,$approvedRevision,1),'Reviewer checked a stale version.');
+$otherCashier->markChecked(2,$checkRevision,1);
+$checked=$load(2);$checkedRevision=CashDenominationService::revision($checked);
+expect_cash_change($checked['status']==='approved'&&(int)$checked['approved_by']===22&&!empty($checked['approved_at']),'Checker identity or time was not saved.');
+expect_cash_change($checked['denomination_data']===$beforeCheck['denomination_data']&&$checked['denomination_total']===$beforeCheck['denomination_total'],'Checking changed the cash amount.');
+expect_cash_change(!CashDenominationService::canManage($checked,11,false),'Checked submission still offers cashier management.');
+reject_cash_change(fn()=>$cashier->update(2,$checkedRevision,['100 Note'=>'1']),'Cashier edited after checking.');
+reject_cash_change(fn()=>$cashier->delete(2,$checkedRevision),'Cashier deleted after checking.');
+reject_cash_change(fn()=>$cashier->update(2,$checkRevision,['100 Note'=>'1']),'An already-open cashier form bypassed the lock.');
+reject_cash_change(fn()=>$otherCashier->markChecked(2,$checkedRevision,1),'A second checker overwrote the original checker.');
+expect_cash_change(count($cashier->history(2)['versions'])===3,'Checking was incorrectly counted as a denomination edit.');
+$admin->update(2,$checkedRevision,['50 Note'=>'1']);
+$afterCorrection=$load(2);
+expect_cash_change(!CashDenominationService::isChecked($afterCorrection),'Super Admin correction did not require a new check.');
+$lastChange=$conn->query("SELECT previous_data FROM payment_analysis_changes WHERE analysis_id=2 ORDER BY id DESC LIMIT 1")->fetch_assoc();
+$checkedSnapshot=json_decode($lastChange['previous_data'],true);
+expect_cash_change((int)$checkedSnapshot['approved_by']===22&&$checkedSnapshot['approved_at']===$checked['approved_at'],'Correction lost the previous check audit.');
+$admin->markChecked(2,CashDenominationService::revision($afterCorrection));
+expect_cash_change((int)$load(2)['approved_by']===99,'Super Admin could not check a submission.');
+
 // An audit failure must roll back the monetary change.
 $beforeFailure=$load(2);
 $conn->query('DROP TEMPORARY TABLE payment_analysis_changes');
 $conn->query('CREATE TEMPORARY TABLE payment_analysis_changes(id INT) ENGINE=InnoDB');
 $failed=false;try{$admin->update(2,CashDenominationService::revision($beforeFailure),['100 Note'=>'7']);}catch(Throwable $e){$failed=true;}
 expect_cash_change($failed&&$load(2)['denomination_data']===$beforeFailure['denomination_data'],'A failed audit did not roll back the edit.');
-echo "PASS: denomination edits, deletion, ownership, approvals, stale submissions, validation, version history, reviewer scope and rollback.\n";
+echo "PASS: denomination edits, deletion, checks and cashier locks, stale revisions, version history, reviewer scope and rollback.\n";

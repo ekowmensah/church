@@ -29,7 +29,34 @@ final class CashDenominationService
     {
         return ($record['payment_mode']??'')==='cash'
             && ($superAdmin||((int)($record['created_by']??$record['cashier_id']??0)===$actorId
-                && ($record['status']??'')!=='approved'&&empty($record['approved_at'])&&empty($record['approved_by'])));
+                && !self::isChecked($record)));
+    }
+
+    public static function isChecked(array $record): bool
+    {
+        return ($record['status']??'')==='approved' || !empty($record['approved_at']) || !empty($record['approved_by']);
+    }
+
+    /** Review scope must be resolved by the caller from cash-checker/admin access. */
+    public function markChecked(int $id, string $revision, ?int $reviewChurchId = null): array
+    {
+        if ($id<=0 || !preg_match('/^[a-f0-9]{64}$/',$revision)) throw new InvalidArgumentException('Reload the page before checking this submission.');
+        $this->conn->begin_transaction();
+        try {
+            $stmt=$this->conn->prepare("SELECT analysis.*, cashier.church_id FROM payment_analyses analysis JOIN users cashier ON cashier.id=analysis.created_by WHERE analysis.id=? AND analysis.payment_mode='cash' FOR UPDATE");
+            $stmt->bind_param('i',$id);$stmt->execute();$record=$stmt->get_result()->fetch_assoc();$stmt->close();
+            if (!$record || (!$this->superAdmin && !($reviewChurchId>0 && (int)$record['church_id']===$reviewChurchId))) {
+                throw new InvalidArgumentException('Submission not found or you do not have permission to check it.');
+            }
+            if (self::isChecked($record)) throw new InvalidArgumentException('This submission has already been checked. Reload the page.');
+            if ($record['status']!=='submitted' || !hash_equals(self::revision($record),$revision)) {
+                throw new InvalidArgumentException('This submission has changed or is not submitted. Reload and review it before marking it as checked.');
+            }
+            $stmt=$this->conn->prepare("UPDATE payment_analyses SET status='approved', approved_by=?, approved_at=NOW(), updated_at=CURRENT_TIMESTAMP WHERE id=?");
+            $stmt->bind_param('ii',$this->actorId,$id);$stmt->execute();$stmt->close();
+            $this->conn->commit();
+            return ['success'=>true,'message'=>'Denomination marked as checked. The cashier can no longer edit or delete it.'];
+        } catch (Throwable $e) {$this->conn->rollback();throw $e;}
     }
 
     public static function revision(array $record): string
@@ -95,7 +122,7 @@ final class CashDenominationService
         $this->conn->begin_transaction();
         try{
             $stmt=$this->conn->prepare('SELECT * FROM payment_analyses WHERE id=? FOR UPDATE');$stmt->bind_param('i',$id);$stmt->execute();$record=$stmt->get_result()->fetch_assoc();$stmt->close();
-            if(!$record||!self::canManage($record,$this->actorId,$this->superAdmin))throw new InvalidArgumentException('Submission not found or you do not have permission to change it. Approved submissions require a Super Admin.');
+            if(!$record||!self::canManage($record,$this->actorId,$this->superAdmin))throw new InvalidArgumentException('Submission not found or you do not have permission to change it. Checked submissions are locked; corrections require a Super Admin.');
             if(!hash_equals(self::revision($record),$revision))throw new InvalidArgumentException('This submission has changed. Reload the page before trying again.');
             if($values!==null){
                 $stmt=$this->conn->prepare("UPDATE payment_analyses SET denomination_data=?,denomination_total=?,notes_total=?,coins_total=?,status='submitted',approved_by=NULL,approved_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND payment_mode='cash'");

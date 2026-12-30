@@ -8,6 +8,7 @@ require_once '../helpers/permissions_v2.php';
 require_once '../helpers/csrf.php';
 require_once '../helpers/payment_report_context.php';
 require_once __DIR__.'/../services/CashDenominationService.php';
+require_once __DIR__.'/../helpers/cash_denomination_access.php';
 
 // Only allow logged-in users
 if (!is_logged_in()) {
@@ -15,38 +16,16 @@ if (!is_logged_in()) {
     exit;
 }
 
-// Robust super admin bypass and permission check
-$is_super_admin = is_super_admin();
+// Share the same church-scoped access rules with the check/history endpoints.
 $current_user_id = (int) ($_SESSION['user_id'] ?? 0);
-$cashCheckerChurchId = 0;
-$is_cash_checker = false;
-if (!$is_super_admin && $current_user_id > 0) {
-    $checkerStmt = $conn->prepare(
-        "SELECT user_account.church_id,
-                EXISTS (
-                    SELECT 1
-                      FROM member_roles_of_serving member_role
-                      JOIN roles_of_serving serving_role ON serving_role.id = member_role.role_id
-                     WHERE member_role.member_id = user_account.member_id
-                       AND UPPER(TRIM(serving_role.name)) IN ('CASH CHECKER', 'CASH CHECKERS')
-                ) AS is_cash_checker
-           FROM users user_account
-          WHERE user_account.id = ? AND user_account.status = 'active'
-          LIMIT 1"
-    );
-    $checkerStmt->bind_param('i', $current_user_id);
-    $checkerStmt->execute();
-    $checkerAccount = $checkerStmt->get_result()->fetch_assoc() ?: [];
-    $checkerStmt->close();
-    $cashCheckerChurchId = (int) ($checkerAccount['church_id'] ?? 0);
-    $is_cash_checker = !empty($checkerAccount['is_cash_checker']) && $cashCheckerChurchId > 0;
-}
-$can_review_cash_analyses = $is_super_admin
-    || $is_cash_checker
-    || has_permission('view_cash_analysis_review');
-$can_manage_analysis = $is_super_admin || has_permission('payment_statistics');
+$denominationAccess = cash_denomination_access($conn, $current_user_id);
+$is_super_admin = $denominationAccess['super_admin'];
+$cashCheckerChurchId = $denominationAccess['church_id'];
+$can_review_cash_analyses = $denominationAccess['can_review'];
+$can_manage_analysis = $denominationAccess['can_manage'];
+$can_check_denominations = $denominationAccess['can_check'];
 
-if (!$is_super_admin && !has_permission('payment_statistics') && !$can_review_cash_analyses) {
+if (!$can_manage_analysis && !$can_review_cash_analyses) {
     http_response_code(403);
     if (file_exists(__DIR__.'/errors/403.php')) {
         include __DIR__.'/errors/403.php';
@@ -246,7 +225,7 @@ $entry_coins_total = 0;
 $cheque_entry = ['count' => 0, 'total' => 0.00, 'details' => ''];
 $analysis_history = [];
 $analysis_cashiers = [];
-$historySource = "(SELECT analysis.id, analysis.analysis_date, analysis.created_by AS cashier_id, user_account.name AS cashier_name, user_account.church_id, analysis.payment_mode, analysis.denomination_data, analysis.notes_total, analysis.coins_total, analysis.denomination_total, analysis.cheque_count, analysis.cheque_total, analysis.status, analysis.approved_by, analysis.approved_at, analysis.created_at, analysis.updated_at, (SELECT COUNT(*) FROM payment_analysis_changes audit_change WHERE audit_change.analysis_id=analysis.id AND audit_change.action='update') AS edit_count FROM payment_analyses analysis JOIN users user_account ON user_account.id = analysis.created_by)";
+$historySource = "(SELECT analysis.id, analysis.analysis_date, analysis.created_by AS cashier_id, user_account.name AS cashier_name, user_account.church_id, analysis.payment_mode, analysis.denomination_data, analysis.notes_total, analysis.coins_total, analysis.denomination_total, analysis.cheque_count, analysis.cheque_total, analysis.status, analysis.approved_by, analysis.approved_at, (SELECT checker.name FROM users checker WHERE checker.id=analysis.approved_by) AS checked_by_name, analysis.created_at, analysis.updated_at, (SELECT COUNT(*) FROM payment_analysis_changes audit_change WHERE audit_change.analysis_id=analysis.id AND audit_change.action='update') AS edit_count FROM payment_analyses analysis JOIN users user_account ON user_account.id = analysis.created_by)";
 $analysis_cashier_filter = $can_review_cash_analyses ? max(0, (int) ($_GET['cashier_id'] ?? 0)) : 0;
 
 try {
@@ -355,15 +334,16 @@ foreach ($analysis_history as $row) {
     $cashSubmissionCount++;
     $key = $row['church_id'].':'.$row['cashier_id'].':'.$row['analysis_date'];
     if (!isset($cashGroups[$key])) {
-        $cashGroups[$key] = $row; $cashGroups[$key]['edited_count'] = 0; $cashGroups[$key]['submission_count'] = 0; $cashGroups[$key]['submissions'] = [];
+        $cashGroups[$key] = $row; $cashGroups[$key]['checked_count'] = 0; $cashGroups[$key]['edited_count'] = 0; $cashGroups[$key]['submission_count'] = 0; $cashGroups[$key]['submissions'] = [];
         $cashGroups[$key]['denomination_total'] = 0; $cashGroups[$key]['notes_total'] = 0; $cashGroups[$key]['coins_total'] = 0; $cashGroups[$key]['counts'] = [];
     }
     $cashGroups[$key]['submission_count']++;
+    if (CashDenominationService::isChecked($row)) $cashGroups[$key]['checked_count']++;
     if ((int)$row['edit_count']>0) $cashGroups[$key]['edited_count']++;
     foreach (['denomination_total','notes_total','coins_total'] as $field) $cashGroups[$key][$field] += (float)$row[$field];
     $counts = json_decode((string)($row['denomination_data'] ?? ''), true); $counts = is_array($counts) ? $counts : [];
     foreach ($counts as $label => $quantity) $cashGroups[$key]['counts'][$label] = ($cashGroups[$key]['counts'][$label] ?? 0) + max(0, (int)$quantity);
-    $cashGroups[$key]['submissions'][] = ['id'=>(int)$row['id'], 'edit_count'=>(int)$row['edit_count'], 'created_at'=>$row['created_at'], 'denominations'=>$counts, 'total'=>(float)$row['denomination_total'], 'status'=>$row['status'], 'can_manage'=>$can_manage_analysis && CashDenominationService::canManage($row,$current_user_id,$is_super_admin), 'revision'=>CashDenominationService::revision($row)];
+    $cashGroups[$key]['submissions'][] = ['id'=>(int)$row['id'], 'edit_count'=>(int)$row['edit_count'], 'created_at'=>$row['created_at'], 'denominations'=>$counts, 'total'=>(float)$row['denomination_total'], 'status'=>$row['status'], 'checked'=>CashDenominationService::isChecked($row), 'checked_at'=>$row['approved_at'], 'checked_by'=>$row['checked_by_name'] ?: (!empty($row['approved_by']) ? 'User #'.$row['approved_by'] : ''), 'can_check'=>$can_check_denominations && !CashDenominationService::isChecked($row) && $row['status']==='submitted', 'can_manage'=>$can_manage_analysis && CashDenominationService::canManage($row,$current_user_id,$is_super_admin), 'revision'=>CashDenominationService::revision($row)];
     if ($row['updated_at'] > $cashGroups[$key]['updated_at']) $cashGroups[$key]['updated_at'] = $row['updated_at'];
 }
 $cashAnalysisSummary = ['submissions' => $cashSubmissionCount, 'matched' => 0, 'short' => 0, 'over' => 0, 'variance' => 0.0];
@@ -718,7 +698,7 @@ ob_start();
                 <tr>
                     <td class="text-nowrap"><?= htmlspecialchars(date('j M Y', strtotime($history['analysis_date']))) ?></td>
                     <td class="font-weight-bold"><?= htmlspecialchars($history['cashier_name']) ?></td>
-                    <td><?= htmlspecialchars(ucfirst($history['payment_mode'])) ?><small class="stats-method-state"><?= htmlspecialchars(ucfirst($history['status'])) ?></small></td>
+                    <td><?= htmlspecialchars(ucfirst($history['payment_mode'])) ?><small class="stats-method-state"><?= $isCashAnalysis ? ((int)$history['checked_count'] > 0 ? 'Checked ' . (int)$history['checked_count'] . '/' . (int)$history['submission_count'] : 'Pending check') : htmlspecialchars(ucfirst($history['status'])) ?></small></td>
                     <td><?= $isCashAnalysis ? number_format($history['submission_count']) : '-' ?></td>
                     <td class="text-right stats-amount"><?= $isCashAnalysis ? '₵' . number_format((float) $history['notes_total'], 2) : '-' ?></td>
                     <td class="text-right stats-amount"><?= $isCashAnalysis ? '₵' . number_format((float) $history['coins_total'], 2) : '-' ?></td>
@@ -756,7 +736,7 @@ ob_start();
                         <tfoot><tr><th colspan="2">Total counted</th><th class="text-right amount-cell" id="cashDenominationTableTotal">₵0.00</th></tr></tfoot>
                     </table>
                 </div>
-                <h6 class="font-weight-bold mt-4">Individual submissions</h6><p class="small text-muted">Manage each submission separately. Approved submissions can be changed only by a Super Admin.</p><div id="cashSubmissionMessage" role="alert"></div><div id="cashIndividualSubmissions"></div>
+                <h6 class="font-weight-bold mt-4">Individual submissions</h6><p class="small text-muted">Checked submissions are locked against cashier edits and deletion. Super Admin corrections require checking again.</p><div id="cashSubmissionMessage" role="alert"></div><div id="cashIndividualSubmissions"></div>
             </div>
         </div>
     </div>
@@ -1204,6 +1184,8 @@ document.addEventListener('DOMContentLoaded', function() {
         submissions.forEach(function (submission, index) {
             const $card = $('<div class="border rounded p-2 mb-2">');
             $card.append($('<strong>').text('Submission ' + (index + 1) + ' - ' + (submission.created_at || '') + ' - ' + formatCurrency(submission.total)));
+            $card.append($('<span class="badge ml-2">').addClass(submission.checked ? 'badge-success' : 'badge-secondary').text(submission.checked ? 'Checked' : 'Pending check'));
+            if (submission.checked) $card.append($('<p class="small text-muted mb-1">').text('Checked by ' + (submission.checked_by || 'recorded checker') + (submission.checked_at ? ' on ' + submission.checked_at : '') + '. Locked for cashier edits and deletion.'));
             const $table = $('<table class="table table-sm mb-0"><thead><tr><th>Denomination</th><th class="text-right">Quantity</th><th class="text-right">Amount</th></tr></thead><tbody></tbody></table>');
             denomData.forEach(function (denom) { const quantity = Math.max(0, parseInt((submission.denominations || {})[denom.label], 10) || 0); if (!quantity) return; const $row = $('<tr>'); $row.append($('<td>').text(denom.label), $('<td class="text-right">').text(quantity), $('<td class="text-right">').text(formatCurrency(quantity * Number(denom.value)))); $table.find('tbody').append($row); });
             $card.append($table);
@@ -1238,7 +1220,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     if (!quantity) return;
                                     $('<tr>').append($('<td>').text(denom.label), $('<td class="text-right">').text(quantity), $('<td class="text-right">').text(formatCurrency(quantity * Number(denom.value)))).appendTo($details.find('tbody'));
                                 });
-                                $version.append($details, $('<p class="small mb-0">').text('Notes: ' + formatCurrency(version.notes_total) + ' | Coins: ' + formatCurrency(version.coins_total) + ' | Status: ' + version.status));
+                                $version.append($details, $('<p class="small mb-0">').text('Notes: ' + formatCurrency(version.notes_total) + ' | Coins: ' + formatCurrency(version.coins_total) + ' | Status: ' + (version.status === 'approved' ? 'Checked' : version.status)));
                                 $audit.append($version);
                             });
                         })
@@ -1246,6 +1228,16 @@ document.addEventListener('DOMContentLoaded', function() {
                         .always(function() {$edited.prop('disabled', false);});
                 });
                 $card.append($edited, $audit);
+            }
+            if (submission.can_check) {
+                $('<button type="button" class="btn btn-sm btn-success mt-2"><i class="fas fa-check mr-1"></i>Mark as checked</button>').on('click', function() {
+                    if (!window.confirm('Mark submission #' + submission.id + ' (' + formatCurrency(submission.total) + ') as checked? The cashier will no longer be able to edit or delete it.')) return;
+                    const $button=$(this);$button.prop('disabled',true);$('#cashSubmissionMessage').removeClass('alert alert-danger').empty();
+                    $.ajax({url:'ajax_cash_denomination_check.php',type:'POST',dataType:'json',data:{id:submission.id,revision:submission.revision,csrf_token:<?= json_encode(csrf_token()) ?>}})
+                        .done(function(response) {if(response.success){location.reload();return;}$('#cashSubmissionMessage').addClass('alert alert-danger').text(response.error || 'Unable to check this submission.');})
+                        .fail(function(xhr) {$('#cashSubmissionMessage').addClass('alert alert-danger').text((xhr.responseJSON || {}).error || 'Unable to check this submission.');})
+                        .always(function() {$button.prop('disabled',false);});
+                }).appendTo($card);
             }
             if (submission.can_manage) {
                 const $actions = $('<div class="d-flex justify-content-end mt-2">');
