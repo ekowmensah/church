@@ -10,6 +10,7 @@ require_once __DIR__.'/../helpers/auth.php';
 require_once __DIR__.'/../helpers/permissions_v2.php';
 require_once __DIR__.'/../helpers/csrf.php';
 require_once __DIR__.'/../services/CashDenominationService.php';
+require_once __DIR__.'/../helpers/cash_denomination_access.php';
 
 // Set JSON header
 header('Content-Type: application/json');
@@ -31,6 +32,11 @@ if (!is_super_admin() && !has_permission('payment_statistics')) {
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 $current_user_id = $_SESSION['user_id'] ?? 0;
 $is_super_admin = is_super_admin();
+$denominationAccess=cash_denomination_access($conn,(int)$current_user_id);
+if (($action==='update' && !$denominationAccess['can_edit']) || ($action==='delete' && !$denominationAccess['can_delete'])) {
+    http_response_code(403);echo json_encode(['success'=>false,'error'=>'You do not have permission for this denomination action.']);exit;
+}
+
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_is_valid($_POST['csrf_token'] ?? null)) {
     http_response_code(419);

@@ -6,12 +6,13 @@ require_once __DIR__.'/../helpers/csrf.php';
 require_once __DIR__.'/../helpers/communication.php';
 require_once __DIR__.'/../services/UnifiedAttendanceReportService.php';
 require_login();
-if (!is_super_admin() && !has_permission('edit_church')) { http_response_code(403); require __DIR__.'/errors/403.php'; exit; }
-$churches = communication_context($conn)['churches'];
+$kind = ($_GET['type'] ?? $_POST['kind'] ?? '') === 'notice' ? 'notice' : 'announcement';
+$context=communication_context($conn);
+if ($context['member'] || !($kind==='notice' ? $context['noticeboard'] : $context['announcements'])) { http_response_code(403); require __DIR__.'/errors/403.php'; exit; }
+$churches = $context['churches'];
 $allowed = array_map('intval', array_column($churches, 'id'));
 $churchId = (int) ($_POST['church_id'] ?? $_GET['church_id'] ?? ($allowed[0] ?? 0));
 if (!in_array($churchId, $allowed, true)) { http_response_code(403); exit('Church access denied.'); }
-$kind = ($_GET['type'] ?? $_POST['kind'] ?? '') === 'notice' ? 'notice' : 'announcement';
 $isBoard = $kind === 'notice';
 $pageLabel = $isBoard ? 'Noticeboard' : 'Announcements';
 $baseUrl = 'church_communications.php?type='.$kind.'&church_id='.$churchId;
@@ -79,7 +80,7 @@ function communication_escape($value) { return htmlspecialchars((string)$value, 
 $page_title=$pageLabel; ob_start();
 ?>
 <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/communication.css">
-<header class="communication-hero mb-4"><div><small>COMMUNICATION / PUBLISH</small><h1><?= communication_escape($pageLabel) ?></h1><p><?= $isBoard ? 'Pin a flyer or poster to the church noticeboard.' : 'Written messages, notices and general information for members.' ?></p></div><a class="btn btn-light" href="church_communications.php?type=<?= $isBoard?'announcement':'notice' ?>&amp;church_id=<?= $churchId ?>"><?= $isBoard?'Announcements':'Noticeboard' ?></a></header>
+<header class="communication-hero mb-4"><div><small>COMMUNICATION / PUBLISH</small><h1><?= communication_escape($pageLabel) ?></h1><p><?= $isBoard ? 'Pin a flyer or poster to the church noticeboard.' : 'Written messages, notices and general information for members.' ?></p></div><?php if($isBoard ? $context['announcements'] : $context['noticeboard']):?><a class="btn btn-light" href="church_communications.php?type=<?= $isBoard?'announcement':'notice' ?>&amp;church_id=<?= $churchId ?>"><?= $isBoard?'Announcements':'Noticeboard' ?></a><?php endif;?></header>
 <form method="get" class="form-inline mb-3"><input type="hidden" name="type" value="<?= $kind ?>"><label for="church_id" class="mr-2">Church</label><select id="church_id" name="church_id" class="form-control mr-2"><?php foreach($churches as $church): ?><option value="<?= (int)$church['id'] ?>" <?= (int)$church['id']===$churchId?'selected':'' ?>><?= communication_escape($church['name']) ?></option><?php endforeach; ?></select><button class="btn btn-secondary">Select</button></form>
 <?php $missingExpiry=count(array_filter($items,static fn($item)=>empty($item['expires_at'])));if($missingExpiry&&!$archivedView):?><div class="alert alert-warning"><?= $missingExpiry ?> older item<?= $missingExpiry===1?' has':'s have' ?> no expiry date. Edit <?= $missingExpiry===1?'it':'them' ?> to set an expiry.</div><?php endif; ?>
 <?php if ($error): ?><div class="alert alert-danger"><?= communication_escape($error) ?></div><?php elseif(isset($_GET['saved'])): ?><div class="alert alert-success">Communication updated.</div><?php endif; ?>

@@ -1,21 +1,22 @@
 <?php
 
-/** Resolve denomination access from the active account and canonical RBAC roles. */
+/** Resolve action permissions and the active account's church scope. */
 function cash_denomination_access(mysqli $conn, int $actorId): array
 {
-    $superAdmin=is_super_admin();
-    $churchId=0;$cashChecker=false;$active=$superAdmin;
+    $superAdmin=is_super_admin();$churchId=0;$active=$superAdmin;
     if (!$superAdmin && $actorId>0) {
-        $stmt=$conn->prepare("SELECT account.church_id, EXISTS(SELECT 1 FROM member_roles_of_serving member_role JOIN roles_of_serving serving_role ON serving_role.id=member_role.role_id WHERE member_role.member_id=account.member_id AND UPPER(TRIM(serving_role.name)) IN ('CASH CHECKER','CASH CHECKERS')) AS is_checker FROM users account WHERE account.id=? AND account.status='active'");
+        $stmt=$conn->prepare("SELECT church_id FROM users WHERE id=? AND status='active'");
         $stmt->bind_param('i',$actorId);$stmt->execute();$account=$stmt->get_result()->fetch_assoc();$stmt->close();
         $active=(bool)$account;$churchId=(int)($account['church_id']??0);
-        $cashChecker=!empty($account['is_checker']) && $churchId>0;
     }
-    $admin=$active && has_role('ADMIN');
+    $manage=$active && ($superAdmin || has_permission('payment_statistics'));
+    $check=$active && ($superAdmin || ($churchId>0 && has_permission('check_cash_denominations')));
     return [
-        'super_admin'=>$superAdmin,'church_id'=>$churchId,
-        'can_manage'=>$active && ($superAdmin || has_permission('payment_statistics')),
-        'can_review'=>$active && ($superAdmin || $admin || $cashChecker || has_permission('view_cash_analysis_review')),
-        'can_check'=>$active && ($superAdmin || (($admin || $cashChecker) && $churchId>0))
+        'super_admin'=>$superAdmin,'church_id'=>$churchId,'can_manage'=>$manage,
+        'can_review'=>$active && ($superAdmin || $check || has_permission('view_cash_analysis_review')),
+        'can_check'=>$check,
+        'can_edit'=>$manage && ($superAdmin || has_permission('edit_cash_denominations')),
+        'can_delete'=>$manage && ($superAdmin || has_permission('delete_cash_denominations')),
+        'can_history'=>$active && ($superAdmin || has_permission('view_cash_denomination_history'))
     ];
 }

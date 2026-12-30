@@ -20,7 +20,7 @@ try {
         http_response_code(419);throw new InvalidArgumentException('Invalid or expired session token. Refresh the page and try again.');
     }
     $actorId=(int)$_SESSION['user_id'];$access=cash_denomination_access($conn,$actorId);
-    if (!$access['can_check']) {http_response_code(403);throw new InvalidArgumentException('Only cash checkers and admins can mark denominations as checked.');}
+    if (!$access['can_check']) {http_response_code(403);throw new InvalidArgumentException('You do not have permission to check denominations.');}
     $id=filter_var($_POST['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
     if (!$id || !is_string($_POST['revision']??null)) throw new InvalidArgumentException('Choose a valid submission and reload before checking it.');
     echo json_encode((new CashDenominationService($conn,$actorId,$access['super_admin']))->markChecked($id,$_POST['revision'],$access['church_id']),JSON_THROW_ON_ERROR);

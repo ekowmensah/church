@@ -22,50 +22,20 @@ $user_permissions = $is_super_admin ? null : array_values(array_filter(array_col
 
 require __DIR__.'/communication_summary.php';
 $menu['Communication'] = [
- ['url'=>'views/church_communications.php?type=announcement','label'=>'Announcements','icon'=>'fas fa-bullhorn','permission_name'=>'edit_church','communication_key'=>'announcement'],
- ['url'=>'views/church_communications.php?type=notice','label'=>'Noticeboard','icon'=>'fas fa-thumbtack','permission_name'=>'edit_church','communication_key'=>'notice'],
+ ['url'=>'views/church_communications.php?type=announcement','label'=>'Announcements','icon'=>'fas fa-bullhorn','permission_name'=>'manage_announcements','communication_key'=>'announcement'],
+ ['url'=>'views/church_communications.php?type=notice','label'=>'Noticeboard','icon'=>'fas fa-thumbtack','permission_name'=>'manage_noticeboard','communication_key'=>'notice'],
  ['url'=>'views/messages.php','label'=>'Church Chat','icon'=>'fas fa-comments','permission_name'=>'use_in_app_messages','communication_key'=>'chat'],
- ['url'=>'views/communication_feedback.php','label'=>'Feedbacks','icon'=>'fas fa-comment-dots','permission_name'=>'view_feedback_report','communication_key'=>'feedback']
+ ['url'=>'views/communication_feedback.php','label'=>'Feedbacks','icon'=>'fas fa-comment-dots','permission_name'=>'view_communication_feedback','communication_key'=>'feedback']
 ];
 
-$hasCashReviewMenuItem = false;
-foreach ($menu as $items) {
-  foreach ($items as $item) {
-    if (($item['url'] ?? '') === 'views/payments_statistics.php?cash_review=1') {
-      $hasCashReviewMenuItem = true;
-      break 2;
-    }
-  }
-}
-$canViewCashReviewByServingRole = false;
-if (!$is_super_admin && $hasCashReviewMenuItem
-  && !in_array('view_cash_analysis_review', $user_permissions, true)
-  && !empty($_SESSION['user_id'])) {
-  $cashReviewStmt = $conn->prepare(
-    "SELECT EXISTS (
-      SELECT 1
-        FROM users user_account
-        JOIN member_roles_of_serving member_role ON member_role.member_id = user_account.member_id
-        JOIN roles_of_serving serving_role ON serving_role.id = member_role.role_id
-       WHERE user_account.id = ? AND user_account.status = 'active'
-         AND UPPER(TRIM(serving_role.name)) IN ('CASH CHECKER', 'CASH CHECKERS')
-    )"
-  );
-  $currentUserId = (int) $_SESSION['user_id'];
-  $cashReviewStmt->bind_param('i', $currentUserId);
-  $cashReviewStmt->execute();
-  $cashReviewStmt->bind_result($canViewCashReviewByServingRole);
-  $cashReviewStmt->fetch();
-  $cashReviewStmt->close();
-  $canViewCashReviewByServingRole = (bool) $canViewCashReviewByServingRole;
-}
-$can_view_menu_item = static function (array $item) use ($is_super_admin, $user_permissions, $canViewCashReviewByServingRole): bool {
+$canViewCashReviewByPermission = !$is_super_admin && in_array('check_cash_denominations', $user_permissions, true);
+$can_view_menu_item = static function (array $item) use ($is_super_admin, $user_permissions, $canViewCashReviewByPermission): bool {
     if ($is_super_admin) return true;
     if (!is_array($user_permissions)) return false;
     if (in_array((string) ($item['permission_name'] ?? ''), $user_permissions, true)) return true;
 
   if (($item['url'] ?? '') === 'views/payments_statistics.php?cash_review=1') {
-    return $canViewCashReviewByServingRole;
+    return $canViewCashReviewByPermission;
   }
 
     // The Asset Approval Queue combines two independently governed decision

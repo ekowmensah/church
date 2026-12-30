@@ -18,7 +18,7 @@ try {
     $actorId=(int)$_SESSION['user_id'];$access=cash_denomination_access($conn,$actorId);
     $superAdmin=$access['super_admin'];
     $reviewChurchId=$access['can_review'] ? $access['church_id'] : null;
-    if (!$access['can_manage'] && !$access['can_review']) {http_response_code(403);throw new InvalidArgumentException('Forbidden');}
+    if (!$access['can_history']) {http_response_code(403);throw new InvalidArgumentException('Forbidden');}
     $id=filter_var($_GET['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
     if (!$id) {http_response_code(422);throw new InvalidArgumentException('Choose a valid submission.');}
     echo json_encode((new CashDenominationService($conn,$actorId,$superAdmin))->history($id,$reviewChurchId),JSON_THROW_ON_ERROR);

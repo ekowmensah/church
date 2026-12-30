@@ -343,7 +343,7 @@ foreach ($analysis_history as $row) {
     foreach (['denomination_total','notes_total','coins_total'] as $field) $cashGroups[$key][$field] += (float)$row[$field];
     $counts = json_decode((string)($row['denomination_data'] ?? ''), true); $counts = is_array($counts) ? $counts : [];
     foreach ($counts as $label => $quantity) $cashGroups[$key]['counts'][$label] = ($cashGroups[$key]['counts'][$label] ?? 0) + max(0, (int)$quantity);
-    $cashGroups[$key]['submissions'][] = ['id'=>(int)$row['id'], 'edit_count'=>(int)$row['edit_count'], 'created_at'=>$row['created_at'], 'denominations'=>$counts, 'total'=>(float)$row['denomination_total'], 'status'=>$row['status'], 'checked'=>CashDenominationService::isChecked($row), 'checked_at'=>$row['approved_at'], 'checked_by'=>$row['checked_by_name'] ?: (!empty($row['approved_by']) ? 'User #'.$row['approved_by'] : ''), 'can_check'=>$can_check_denominations && !CashDenominationService::isChecked($row) && $row['status']==='submitted', 'can_manage'=>$can_manage_analysis && CashDenominationService::canManage($row,$current_user_id,$is_super_admin), 'revision'=>CashDenominationService::revision($row)];
+    $cashGroups[$key]['submissions'][] = ['id'=>(int)$row['id'], 'edit_count'=>(int)$row['edit_count'], 'created_at'=>$row['created_at'], 'denominations'=>$counts, 'total'=>(float)$row['denomination_total'], 'status'=>$row['status'], 'checked'=>CashDenominationService::isChecked($row), 'checked_at'=>$row['approved_at'], 'checked_by'=>$row['checked_by_name'] ?: (!empty($row['approved_by']) ? 'User #'.$row['approved_by'] : ''), 'can_check'=>$can_check_denominations && !CashDenominationService::isChecked($row) && $row['status']==='submitted', 'can_history'=>$denominationAccess['can_history'], 'can_edit'=>$denominationAccess['can_edit'] && CashDenominationService::canManage($row,$current_user_id,$is_super_admin), 'can_delete'=>$denominationAccess['can_delete'] && CashDenominationService::canManage($row,$current_user_id,$is_super_admin), 'can_manage'=>($denominationAccess['can_edit'] || $denominationAccess['can_delete']) && CashDenominationService::canManage($row,$current_user_id,$is_super_admin), 'revision'=>CashDenominationService::revision($row)];
     if ($row['updated_at'] > $cashGroups[$key]['updated_at']) $cashGroups[$key]['updated_at'] = $row['updated_at'];
 }
 $cashAnalysisSummary = ['submissions' => $cashSubmissionCount, 'matched' => 0, 'short' => 0, 'over' => 0, 'variance' => 0.0];
@@ -1189,7 +1189,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const $table = $('<table class="table table-sm mb-0"><thead><tr><th>Denomination</th><th class="text-right">Quantity</th><th class="text-right">Amount</th></tr></thead><tbody></tbody></table>');
             denomData.forEach(function (denom) { const quantity = Math.max(0, parseInt((submission.denominations || {})[denom.label], 10) || 0); if (!quantity) return; const $row = $('<tr>'); $row.append($('<td>').text(denom.label), $('<td class="text-right">').text(quantity), $('<td class="text-right">').text(formatCurrency(quantity * Number(denom.value)))); $table.find('tbody').append($row); });
             $card.append($table);
-            if (Number(submission.edit_count) > 0) {
+            if (Number(submission.edit_count) > 0 && submission.can_history) {
                 const panelId = 'cash-audit-' + submission.id;
                 const $audit = $('<div class="mt-2 border-top pt-2" hidden>').attr('id', panelId).attr('aria-live', 'polite');
                 const $edited = $('<button type="button" class="btn btn-sm btn-outline-warning mt-2">')
@@ -1239,9 +1239,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         .always(function() {$button.prop('disabled',false);});
                 }).appendTo($card);
             }
+            if (Number(submission.edit_count) > 0 && !submission.can_history) $card.append($('<span class="badge badge-warning ml-2">').text('Edited (' + submission.edit_count + ')'));
             if (submission.can_manage) {
                 const $actions = $('<div class="d-flex justify-content-end mt-2">');
-                $('<button type="button" class="btn btn-sm btn-outline-primary mr-2"><i class="fas fa-pen mr-1"></i>Edit</button>').on('click',function(){
+                if (submission.can_edit) $('<button type="button" class="btn btn-sm btn-outline-primary mr-2"><i class="fas fa-pen mr-1"></i>Edit</button>').on('click',function(){
                     editingCashSubmission={id:submission.id,revision:submission.revision,total:Number(submission.total),date:trigger.getAttribute('data-analysis-date'),cashier:trigger.getAttribute('data-cashier'),dailyTotal:Number(trigger.getAttribute('data-cash-total')),postedTotal:Number(trigger.getAttribute('data-posted-total'))};
                     $('.denom-qty').each(function(){ const match=this.name.match(/^denom\[(.*)\]$/); this.value=match ? Number((submission.denominations||{})[match[1]]||0) : 0; });
                     $('input[name="payment_mode"][value="cash"]').prop('checked',true);
@@ -1249,7 +1250,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     $('#cashAnalysis').show();$('#chequeAnalysis').hide();$('#totalRow').css('display','flex');
                     $('#cashDenominationModal').one('hidden.bs.modal',function(){$('#denomModal').modal('show');}).modal('hide');
                 }).appendTo($actions);
-                $('<button type="button" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash mr-1"></i>Delete</button>').on('click',function(){
+                if (submission.can_delete) $('<button type="button" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash mr-1"></i>Delete</button>').on('click',function(){
                     if(!window.confirm('Delete denomination submission #' + submission.id + '? The counted totals will be recalculated.'))return;
                     const $button=$(this);$button.prop('disabled',true);$('#cashSubmissionMessage').empty();
                     $.ajax({url:'ajax_payment_analysis.php',type:'POST',dataType:'json',data:{action:'delete',id:submission.id,revision:submission.revision,csrf_token:<?= json_encode(csrf_token()) ?>}})

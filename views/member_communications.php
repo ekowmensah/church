@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__.'/../includes/member_auth.php';
 require_once __DIR__.'/../helpers/communication.php';
 $memberId = (int) ($_SESSION['member_id'] ?? 0);

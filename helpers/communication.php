@@ -23,10 +23,13 @@ function communication_context(mysqli $conn): array {
             $stmt->bind_param('i',$actorId);$stmt->execute();$churches=$stmt->get_result()->fetch_all(MYSQLI_ASSOC);$stmt->close();
         }
     }
+    $announcements=!$isMember && (is_super_admin() || has_permission('manage_announcements'));
+    $noticeboard=!$isMember && (is_super_admin() || has_permission('manage_noticeboard'));
     return ['member'=>$isMember,'actor_id'=>$actorId,'churches'=>$churches,
         'church_ids'=>array_map('intval',array_column($churches,'id')),
-        'publish'=>!$isMember&&(is_super_admin()||has_permission('edit_church')),
-        'feedback'=>$isMember||is_super_admin()||has_permission('view_feedback_report')];
+        'announcements'=>$announcements,'noticeboard'=>$noticeboard,'publish'=>$announcements||$noticeboard,
+        'feedback'=>$isMember||is_super_admin()||has_permission('view_communication_feedback'),
+        'feedback_reply'=>$isMember||is_super_admin()||has_permission('respond_communication_feedback')];
 }
 
 function communication_archive_expired(mysqli $conn, array $churchIds): void {
@@ -43,7 +46,7 @@ function communication_counts(mysqli $conn, array $context): array {
         communication_archive_expired($conn,$ids);
         $marks=implode(',',array_fill(0,count($ids),'?'));$types=str_repeat('i',count($ids));
         $stmt=$conn->prepare("SELECT kind,COUNT(*) total FROM church_communications WHERE church_id IN ($marks) AND archived=0 AND starts_at<=NOW() AND (expires_at IS NULL OR expires_at>NOW()) GROUP BY kind");
-        $stmt->bind_param($types,...$ids);$stmt->execute();$result=$stmt->get_result();while($row=$result->fetch_assoc())$counts[$row['kind']]=(int)$row['total'];$stmt->close();
+        $stmt->bind_param($types,...$ids);$stmt->execute();$result=$stmt->get_result();while($row=$result->fetch_assoc()) {if ($context['member'] || ($row['kind']==='notice' ? $context['noticeboard'] : $context['announcements'])) $counts[$row['kind']]=(int)$row['total'];}$stmt->close();
         if ($context['feedback']) {
             $sql="SELECT COUNT(*) total FROM communication_feedback WHERE church_id IN ($marks) AND status='open'";
             $params=$ids;

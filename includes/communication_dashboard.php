@@ -3,8 +3,8 @@ require __DIR__.'/communication_summary.php';
 if (!$communicationContext) return;
 $communicationMember=$communicationContext['member'];
 $communicationLinks=[
-    ['announcement','Announcements','Written church updates','fas fa-bullhorn',($communicationMember?'member_communications.php':'church_communications.php').'?type=announcement',$communicationMember||$communicationContext['publish']],
-    ['notice','Noticeboard','Flyers and posters','fas fa-thumbtack',($communicationMember?'member_communications.php':'church_communications.php').'?type=notice',$communicationMember||$communicationContext['publish']],
+    ['announcement','Announcements','Written church updates','fas fa-bullhorn',($communicationMember?'member_communications.php':'church_communications.php').'?type=announcement',$communicationMember||$communicationContext['announcements']],
+    ['notice','Noticeboard','Flyers and posters','fas fa-thumbtack',($communicationMember?'member_communications.php':'church_communications.php').'?type=notice',$communicationMember||$communicationContext['noticeboard']],
     ['chat','Church Chat','Unread messages','fas fa-comments','messages.php',$communicationMember||is_super_admin()||has_permission('use_in_app_messages')],
     ['feedback','Feedbacks','Open feedback','fas fa-comment-dots','communication_feedback.php',$communicationContext['feedback']]
 ];
