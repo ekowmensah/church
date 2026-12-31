@@ -24,6 +24,7 @@ require __DIR__.'/communication_summary.php';
 $menu['Communication'] = [
  ['url'=>'views/church_communications.php?type=announcement','label'=>'Announcements','icon'=>'fas fa-bullhorn','permission_name'=>'manage_announcements','communication_key'=>'announcement'],
  ['url'=>'views/church_communications.php?type=notice','label'=>'Noticeboard','icon'=>'fas fa-thumbtack','permission_name'=>'manage_noticeboard','communication_key'=>'notice'],
+ ['url'=>'views/event_board.php','label'=>'Event Board','icon'=>'fas fa-calendar-alt','permission_name'=>'view_event_board','communication_key'=>'event'],
  ['url'=>'views/messages.php','label'=>'Church Chat','icon'=>'fas fa-comments','permission_name'=>'use_in_app_messages','communication_key'=>'chat'],
  ['url'=>'views/communication_feedback.php','label'=>'Feedbacks','icon'=>'fas fa-comment-dots','permission_name'=>'view_communication_feedback','communication_key'=>'feedback']
 ];

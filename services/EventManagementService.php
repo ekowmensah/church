@@ -132,6 +132,36 @@ final class EventManagementService {
         return $rows;
     }
 
+    /** Poster board pagination uses the same canonical church ownership scope. */
+    public function listBoardEvents(bool $past = false, string $search = '', int $page = 1): array {
+        if (!$this->superAdmin && $this->churchId===null) return ['events'=>[],'total'=>0,'page'=>1,'pages'=>1];
+        $where=["event.status='active'",'event.event_date '.($past?'<':'>=').' CURDATE()'];
+        $types='';$params=[];
+        if (!$this->superAdmin) {$where[]='event.church_id=?';$types.='i';$params[]=$this->churchId;}
+        $search=mb_substr(trim($search),0,100);
+        if ($search!=='') {$where[]='(event.name LIKE ? OR event.location LIKE ?)';$types.='ss';$params[]='%'.$search.'%';$params[]='%'.$search.'%';}
+        $scope=implode(' AND ',$where);
+        $stmt=$this->conn->prepare('SELECT COUNT(*) FROM events event WHERE '.$scope);
+        if ($types!=='') $stmt->bind_param($types,...$params);
+        $stmt->execute();$total=(int)$stmt->get_result()->fetch_row()[0];$stmt->close();
+        $pages=max(1,(int)ceil($total/12));$page=max(1,min($pages,$page));$offset=($page-1)*12;
+        $direction=$past?'DESC':'ASC';
+        $stmt=$this->conn->prepare("SELECT event.id,event.name,event.event_date,event.event_time,event.location,event.description,event.photo,event.registration_enabled,event.registration_deadline,event.church_id,church.name AS church_name,event_type.name AS type_name
+            FROM events event JOIN churches church ON church.id=event.church_id LEFT JOIN event_types event_type ON event_type.id=event.event_type_id
+            WHERE $scope ORDER BY event.event_date $direction,event.event_time $direction,event.id $direction LIMIT 12 OFFSET ?");
+        $types.='i';$params[]=$offset;$stmt->bind_param($types,...$params);$stmt->execute();$events=$stmt->get_result()->fetch_all(MYSQLI_ASSOC);$stmt->close();
+        return ['events'=>$events,'total'=>$total,'page'=>$page,'pages'=>$pages];
+    }
+
+    public function countUpcomingBoardEvents(): int {
+        if (!$this->superAdmin && $this->churchId===null) return 0;
+        $sql="SELECT COUNT(*) FROM events WHERE status='active' AND event_date>=CURDATE()";
+        if (!$this->superAdmin) $sql.=' AND church_id=?';
+        $stmt=$this->conn->prepare($sql);
+        if (!$this->superAdmin) $stmt->bind_param('i',$this->churchId);
+        $stmt->execute();$count=(int)$stmt->get_result()->fetch_row()[0];$stmt->close();return $count;
+    }
+
     public function listEligibleMembers(int $eventId): array {
         $event = $this->getEvent($eventId);
         if (!$event || empty($event['church_id'])) return [];

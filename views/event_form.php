@@ -14,6 +14,7 @@ $eventService = EventManagementService::fromSession($conn);
 $isSuperAdmin = $eventService->isSuperAdmin();
 $id = max(0, (int) ($_GET['id'] ?? 0));
 $editing = $id > 0;
+$returnToBoard=($_GET['return']??'')==='board';
 $requiredPermission = $editing ? 'edit_event' : 'create_event';
 if (!$isSuperAdmin && !has_permission($requiredPermission)) {
     http_response_code(403);
@@ -184,7 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $review->bind_param('ii', $actorUserId, $savedEventId);
         $review->execute();
         $review->close();
-        header('Location: event_list.php?success=1');
+        header('Location: '.($returnToBoard?'event_board.php?saved=1':'event_list.php?success=1'));
         exit;
     }
 }
@@ -208,9 +209,9 @@ ob_start();
     <div class="form-group"><label>Location</label><input class="form-control" name="location" maxlength="255" value="<?= htmlspecialchars($form['location']) ?>" required></div>
     <div class="form-group"><label>Description</label><textarea class="form-control" name="description" rows="3"><?= htmlspecialchars($form['description']) ?></textarea></div>
     <div class="card bg-light border-0 mb-3"><div class="card-body"><h6>Registration controls</h6><div class="custom-control custom-checkbox mb-3"><input type="checkbox" class="custom-control-input" id="registration_enabled" name="registration_enabled" value="1" <?= $form['registration_enabled'] ? 'checked' : '' ?>><label class="custom-control-label" for="registration_enabled">Allow member registration</label></div><div class="form-row"><div class="form-group col-md-6"><label>Registration deadline</label><input type="datetime-local" class="form-control" name="registration_deadline" value="<?= htmlspecialchars($form['registration_deadline']) ?>"></div><div class="form-group col-md-6"><label>Capacity</label><input type="number" min="1" class="form-control" name="registration_capacity" value="<?= htmlspecialchars($form['registration_capacity']) ?>" placeholder="Unlimited"></div></div></div></div>
-    <div class="form-group"><label>Event Photo</label><input type="file" class="form-control-file" name="photo" accept="image/jpeg,image/png,image/webp"><small class="text-muted">JPEG, PNG or WebP; maximum 5 MB.</small></div>
+    <div class="form-group"><label>Event photo / poster</label><input type="file" class="form-control-file" name="photo" accept="image/jpeg,image/png,image/webp"><small class="text-muted">Shown as the event poster on the Event Board. JPEG, PNG or WebP; maximum 5 MB.</small></div>
     <div class="form-group"><label>Gallery</label><input type="file" class="form-control-file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple></div>
-    <div><button class="btn btn-success"><i class="fas fa-save mr-1"></i><?= $editing ? 'Update Event' : 'Add Event' ?></button><a href="event_list.php" class="btn btn-secondary ml-2">Cancel</a></div>
+    <div><button class="btn btn-success"><i class="fas fa-save mr-1"></i><?= $editing ? 'Update Event' : 'Add Event' ?></button><a href="<?= $returnToBoard?'event_board.php':'event_list.php' ?>" class="btn btn-secondary ml-2">Cancel</a></div>
   </form>
 </div>
 <?php

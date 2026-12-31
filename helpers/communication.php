@@ -27,6 +27,7 @@ function communication_context(mysqli $conn): array {
     $noticeboard=!$isMember && (is_super_admin() || has_permission('manage_noticeboard'));
     return ['member'=>$isMember,'actor_id'=>$actorId,'churches'=>$churches,
         'church_ids'=>array_map('intval',array_column($churches,'id')),
+        'event_board'=>$isMember||is_super_admin()||has_permission('view_event_board'),
         'announcements'=>$announcements,'noticeboard'=>$noticeboard,'publish'=>$announcements||$noticeboard,
         'feedback'=>$isMember||is_super_admin()||has_permission('view_communication_feedback'),
         'feedback_reply'=>$isMember||is_super_admin()||has_permission('respond_communication_feedback')];
@@ -40,7 +41,7 @@ function communication_archive_expired(mysqli $conn, array $churchIds): void {
 }
 
 function communication_counts(mysqli $conn, array $context): array {
-    $counts=['announcement'=>0,'notice'=>0,'chat'=>0,'feedback'=>0];
+    $counts=['announcement'=>0,'notice'=>0,'event'=>0,'chat'=>0,'feedback'=>0];
     $ids=$context['church_ids'];
     if ($ids) {
         communication_archive_expired($conn,$ids);
@@ -54,13 +55,18 @@ function communication_counts(mysqli $conn, array $context): array {
             $stmt=$conn->prepare($sql);$stmt->bind_param($types,...$params);$stmt->execute();$counts['feedback']=(int)$stmt->get_result()->fetch_assoc()['total'];$stmt->close();
         }
     }
+    if (!empty($context['event_board'])) {
+        require_once __DIR__.'/event_board.php';
+        try {$counts['event']=event_board_context($conn)['service']->countUpcomingBoardEvents();}
+        catch (Throwable $e) {error_log('Event Board count: '.$e->getMessage());}
+    }
     require_once __DIR__.'/../services/InAppMessagingService.php';
     try {$counts['chat']=InAppMessagingService::fromSession($conn)->unreadMessageCount();} catch (Throwable $e) {error_log('Communication chat count: '.$e->getMessage());}
     return $counts;
 }
 
 function communication_badge(string $key, int $count): string {
-    $description=$key==='chat'?'unread messages':($key==='feedback'?'open feedback':'available items');
+    $description=$key==='event'?'upcoming events':($key==='chat'?'unread messages':($key==='feedback'?'open feedback':'available items'));
     return '<span class="badge badge-info ml-2 communication-count" data-communication-count="'.communication_h($key).'" title="'.communication_h($description).'" aria-label="'.$count.' '.communication_h($description).'">'.$count.'</span>';
 }
 

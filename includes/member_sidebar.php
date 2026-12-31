@@ -278,7 +278,7 @@ if (isset($_SESSION['member_id'])) {
           <i class="fas fa-comments mr-2"></i>Communication
         </li>
         
-        <?php foreach ([['announcement','Announcements','fa-bullhorn','member_communications.php?type=announcement'],['notice','Noticeboard','fa-thumbtack','member_communications.php?type=notice'],['chat','Church Chat','fa-comments','messages.php'],['feedback','Feedbacks','fa-comment-dots','communication_feedback.php']] as [$key,$label,$icon,$url]): ?>
+        <?php foreach ([['announcement','Announcements','fa-bullhorn','member_communications.php?type=announcement'],['notice','Noticeboard','fa-thumbtack','member_communications.php?type=notice'],['event','Event Board','fa-calendar-alt','event_board.php'],['chat','Church Chat','fa-comments','messages.php'],['feedback','Feedbacks','fa-comment-dots','communication_feedback.php']] as [$key,$label,$icon,$url]): ?>
         <li class="nav-item"><a class="nav-link modern-nav-link" href="<?= BASE_URL ?>/views/<?= communication_h($url) ?>"><div class="nav-icon-wrapper"><i class="nav-icon fas <?= $icon ?>"></i></div><span class="nav-text"><?= $label ?></span><?= communication_badge($key,$communicationCounts[$key]) ?><div class="nav-indicator"></div></a></li>
         <?php endforeach; ?>
         <!-- Logout Section -->

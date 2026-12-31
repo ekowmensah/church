@@ -57,7 +57,7 @@ ob_start();
 <div class="container-fluid mt-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
     <div><h2 class="mb-1"><i class="fas fa-calendar-alt mr-2"></i>Events</h2><small class="text-muted">Church-scoped events with retained cancellation and registration history.</small></div>
-    <div><?php if ($canManageRegistrations): ?><a href="event_registration_list.php" class="btn btn-outline-primary mr-2"><i class="fas fa-user-check mr-1"></i>Registrations</a><?php endif; ?><?php if ($canAdd): ?><a href="event_form.php" class="btn btn-primary"><i class="fas fa-plus mr-1"></i>Add Event</a><?php endif; ?></div>
+    <div><?php if($isSuperAdmin || has_permission('view_event_board')):?><a href="event_board.php" class="btn btn-outline-primary mr-2">Event Board</a><?php endif;?><?php if ($canManageRegistrations): ?><a href="event_registration_list.php" class="btn btn-outline-primary mr-2"><i class="fas fa-user-check mr-1"></i>Registrations</a><?php endif; ?><?php if ($canAdd): ?><a href="event_form.php" class="btn btn-primary"><i class="fas fa-plus mr-1"></i>Add Event</a><?php endif; ?></div>
   </div>
   <?php if ($message): ?><div class="alert alert-success"><?= htmlspecialchars($message) ?></div><?php endif; ?>
   <?php if ($error): ?><div class="alert alert-danger"><?= htmlspecialchars($error) ?></div><?php endif; ?>
