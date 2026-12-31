@@ -7,7 +7,7 @@ if (!is_logged_in()) {http_response_code(401);exit;}
 try {
     $context=event_board_context($conn);
     $id=filter_input(INPUT_GET,'id',FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-    $event=$id?$context['service']->getEvent($id):null;
+    $event=$id?$context['service']->getEvent($id,true):null;
     $path=$event?event_board_poster_path((string)$event['photo']):null;
     if (!$path) {http_response_code(404);exit;}
     header('Content-Type: '.getimagesize($path)['mime']);

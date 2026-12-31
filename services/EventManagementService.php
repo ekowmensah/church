@@ -216,6 +216,23 @@ final class EventManagementService {
         $stmt->close();
     }
 
+    public static function registrationAvailability(array $event, int $activeCount, ?DateTimeImmutable $now = null, bool $allowPast = false): array {
+        $now=$now??new DateTimeImmutable();
+        $starts=strtotime(($event['event_date']??'').' '.($event['event_time']??'00:00:00'));
+        $started=$starts===false || $starts<=$now->getTimestamp();
+        $capacity=max(0,(int)($event['registration_capacity']??0));
+        $state=['can_register'=>false,'code'=>'closed','message'=>'Registration is closed for this event.',
+            'has_started'=>$started,'capacity'=>$capacity,'active_count'=>max(0,$activeCount),
+            'remaining'=>$capacity>0?max(0,$capacity-$activeCount):null];
+        if (($event['status']??'')!=='active') {$state['code']='cancelled';$state['message']='This event has been cancelled.';}
+        elseif ($started && !$allowPast) {$state['code']='started';$state['message']='Registration has closed because this event has started.';}
+        elseif (empty($event['registration_enabled'])) {/* Keep the closed state. */}
+        elseif (!empty($event['registration_deadline']) && strtotime($event['registration_deadline'])<=$now->getTimestamp()) {$state['code']='deadline';$state['message']='The registration deadline has passed.';}
+        elseif ($capacity>0 && $activeCount>=$capacity) {$state['code']='full';$state['message']='This event has reached its registration capacity.';}
+        else {$state['can_register']=true;$state['code']='open';$state['message']='Registration is open.';}
+        return $state;
+    }
+
     public function registerMember(
         int $eventId,
         int $memberId,
@@ -225,31 +242,20 @@ final class EventManagementService {
         if (!in_array($source, ['portal', 'admin', 'ussd', 'import'], true)) {
             throw new InvalidArgumentException('Choose a valid registration source.');
         }
-        $event = $this->getEvent($eventId);
-        if (!$event || empty($event['church_id'])) {
-            throw new RuntimeException('The event is unavailable in your church.');
-        }
-        if ((int) $event['registration_enabled'] !== 1) {
-            throw new RuntimeException('Registration is closed for this event.');
-        }
-        if (!empty($event['registration_deadline'])
-            && strtotime((string) $event['registration_deadline']) < time()) {
-            throw new RuntimeException('The registration deadline has passed.');
-        }
-
-        $stmt = $this->conn->prepare(
-            "SELECT id, church_id FROM members WHERE id = ? AND status = 'active' LIMIT 1"
-        );
-        $stmt->bind_param('i', $memberId);
-        $stmt->execute();
-        $member = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
-        if (!$member || (int) $member['church_id'] !== (int) $event['church_id']) {
-            throw new RuntimeException('Only an active member of the event church can register.');
-        }
-
+        // Serialize new registrations on the event row before checking capacity.
         $this->conn->begin_transaction();
         try {
+            $stmt=$this->conn->prepare('SELECT * FROM events WHERE id=? FOR UPDATE');
+            $stmt->bind_param('i',$eventId);$stmt->execute();$event=$stmt->get_result()->fetch_assoc();$stmt->close();
+            if (!$event || $event['status']!=='active' || empty($event['church_id'])
+                || (!$this->superAdmin && ($this->churchId===null || (int)$event['church_id']!==$this->churchId))) {
+                throw new RuntimeException('The event is unavailable in your church.');
+            }
+            $stmt=$this->conn->prepare("SELECT id,church_id FROM members WHERE id=? AND status='active' AND is_archived=0 LIMIT 1");
+            $stmt->bind_param('i',$memberId);$stmt->execute();$member=$stmt->get_result()->fetch_assoc();$stmt->close();
+            if (!$member || (int)$member['church_id']!==(int)$event['church_id']) {
+                throw new RuntimeException('Only an active member of the event church can register.');
+            }
             $stmt = $this->conn->prepare(
                 'SELECT id, registration_status FROM event_registrations
                  WHERE event_id = ? AND member_id = ? FOR UPDATE'
@@ -264,20 +270,10 @@ final class EventManagementService {
                 return ['registration_id' => (int) $existing['id'], 'created' => false];
             }
 
-            $capacity = (int) ($event['registration_capacity'] ?? 0);
-            if ($capacity > 0) {
-                $stmt = $this->conn->prepare(
-                    "SELECT COUNT(*) AS total FROM event_registrations
-                     WHERE event_id = ? AND registration_status IN ('registered', 'attended')"
-                );
-                $stmt->bind_param('i', $eventId);
-                $stmt->execute();
-                $activeCount = (int) $stmt->get_result()->fetch_assoc()['total'];
-                $stmt->close();
-                if ($activeCount >= $capacity) {
-                    throw new RuntimeException('This event has reached its registration capacity.');
-                }
-            }
+            $stmt=$this->conn->prepare("SELECT COUNT(*) FROM event_registrations WHERE event_id=? AND registration_status IN ('registered','attended')");
+            $stmt->bind_param('i',$eventId);$stmt->execute();$activeCount=(int)$stmt->get_result()->fetch_row()[0];$stmt->close();
+            $availability=self::registrationAvailability($event,$activeCount,null,in_array($source,['admin','import'],true));
+            if (!$availability['can_register']) throw new RuntimeException($availability['message']);
 
             $notes = mb_substr(trim($notes), 0, 255);
             $actorUserId = $this->userId;
@@ -323,7 +319,7 @@ final class EventManagementService {
         $stmt = $this->conn->prepare(
             'SELECT registration.id, registration.member_id, registration.registration_status,
                     event.id AS event_id,
-                    event.church_id
+                    event.church_id,event.event_date,event.event_time,event.status
              FROM event_registrations registration
              JOIN events event ON event.id = registration.event_id
              WHERE registration.id = ? LIMIT 1'
@@ -342,6 +338,9 @@ final class EventManagementService {
         if (!$adminOverride && $row['registration_status'] !== 'registered') {
             throw new RuntimeException('Only a current registered status can be cancelled by the member.');
         }
+        if (!$adminOverride && ($row['status']!=='active' || self::registrationAvailability($row,0)['has_started'])) {
+            throw new RuntimeException('Member cancellation is closed once the event has started or been cancelled.');
+        }
         $reason = mb_substr(trim($reason), 0, 500);
         if ($adminOverride && $reason === '') {
             throw new RuntimeException('Enter a reason for administrative cancellation.');
@@ -351,11 +350,13 @@ final class EventManagementService {
             "UPDATE event_registrations
              SET registration_status = 'cancelled', cancelled_by_user_id = ?,
                  cancelled_at = NOW(), cancellation_reason = ?
-             WHERE id = ? AND registration_status IN ('registered', 'attended', 'no_show')"
+             WHERE id = ? AND registration_status IN (" . ($adminOverride ? "'registered','attended','no_show'" : "'registered'") . ")"
         );
         $stmt->bind_param('isi', $actorUserId, $reason, $registrationId);
         $stmt->execute();
+        $changed=$stmt->affected_rows;
         $stmt->close();
+        if ($changed!==1) throw new RuntimeException('The registration has changed. Refresh the page before trying again.');
     }
 
     public function updateRegistrationStatus(

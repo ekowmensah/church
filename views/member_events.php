@@ -1,8 +1,8 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 require_once __DIR__.'/../config/config.php';
 require_once __DIR__.'/../includes/member_auth.php';
-require_once __DIR__.'/../services/EventManagementService.php';
+require_once __DIR__.'/../helpers/event_board.php';
 
 if (!isset($_SESSION['member_id'])) {
     header('Location: ' . BASE_URL . '/login.php');
@@ -10,21 +10,25 @@ if (!isset($_SESSION['member_id'])) {
 }
 
 $page_title = 'Church Events';
-$member_id = $_SESSION['member_id'];
-$event_service = EventManagementService::fromSession($conn);
-$church_id = (int) ($event_service->getChurchId() ?? 0);
+$member_id = (int) $_SESSION['member_id'];
+// Member pages always use the signed-in member's church, including mixed sessions.
+$memberScope=$conn->prepare("SELECT church_id FROM members WHERE id=? AND status='active' AND is_archived=0");
+$memberScope->bind_param('i',$member_id);$memberScope->execute();$member=$memberScope->get_result()->fetch_assoc();$memberScope->close();
+$church_id=(int)($member['church_id']??0);
+if ($church_id<=0) {http_response_code(403);exit('Active church membership is required to view events.');}
 
 // Fetch upcoming events with enhanced data
 $today = date('Y-m-d');
 $sql = "SELECT e.*, et.name AS type_name,
-               SUM(er.registration_status IN ('registered', 'attended')) as registration_count,
-               MAX(CASE WHEN er.member_id = ? AND er.registration_status IN ('registered', 'attended') THEN 1 ELSE 0 END) as is_registered
-        FROM events e 
-        LEFT JOIN event_types et ON e.event_type_id = et.id 
-        LEFT JOIN event_registrations er ON e.id = er.event_id
-        WHERE e.church_id = ? AND e.status = 'active' AND e.event_date >= ?
-        GROUP BY e.id
-        ORDER BY e.event_date ASC, e.event_time ASC";
+               (SELECT COUNT(*) FROM event_registrations registration
+                 WHERE registration.event_id=e.id AND registration.registration_status IN ('registered','attended')) AS registration_count,
+               EXISTS(SELECT 1 FROM event_registrations registration
+                 WHERE registration.event_id=e.id AND registration.member_id=?
+                   AND registration.registration_status IN ('registered','attended')) AS is_registered
+        FROM events e
+        LEFT JOIN event_types et ON e.event_type_id=et.id
+        WHERE e.church_id=? AND e.status='active' AND e.event_date>=?
+        ORDER BY e.event_date ASC,e.event_time ASC";
 
 // Define color mapping for event types
 $event_type_colors = [
@@ -54,16 +58,18 @@ if (!$stmt) {
 $stmt->bind_param('iis', $member_id, $church_id, $today);
 $stmt->execute();
 $events = $stmt->get_result();
+$stmt->close();
 
 // Calculate event statistics
 $total_events = 0;
 $registered_events = 0;
 $upcoming_this_week = 0;
-$next_week = date('Y-m-d', strtotime('+7 days'));
+$next_week = date('Y-m-d', strtotime('+6 days'));
 
 if ($events && $events->num_rows > 0) {
     $events_array = [];
     while ($event = $events->fetch_assoc()) {
+        $event['poster_url']=event_board_poster_path((string)($event['photo']??'')) ? BASE_URL.'/views/event_poster.php?id='.(int)$event['id'] : null;
         $events_array[] = $event;
         $total_events++;
         if ($event['is_registered']) {
@@ -89,11 +95,7 @@ foreach ($events as $event) {
         $start .= 'T' . $event['event_time'];
     }
 
-    $photo_url = null;
-    $photo_name = basename((string) ($event['photo'] ?? ''));
-    if ($photo_name !== '' && file_exists(__DIR__ . '/../uploads/events/' . $photo_name)) {
-        $photo_url = BASE_URL . '/uploads/events/' . rawurlencode($photo_name);
-    }
+    $photo_url = $event['poster_url'];
 
     $calendar_events[] = [
         'id' => (int) $event['id'],
@@ -114,6 +116,7 @@ foreach ($events as $event) {
 ob_start();
 ?>
 
+<div class="member-events-page">
 <!-- Page Header with Gradient Background -->
 <div class="content-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin: -20px -20px 30px -20px; padding: 40px 30px;">
     <div class="container-fluid">
@@ -126,6 +129,7 @@ ob_start();
                 <p class="mb-0 opacity-75">Discover and register for upcoming church events and activities</p>
             </div>
             <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                <a href="event_board.php" class="btn btn-outline-light mb-2"><i class="fas fa-images mr-1"></i>Event Board</a>
                 <a href="member_registered_events.php" class="btn btn-light btn-lg shadow-sm">
                     <i class="fas fa-list mr-2"></i>My Registered Events
                 </a>
@@ -166,7 +170,7 @@ ob_start();
                         <i class="fas fa-clock" style="font-size: 2.5rem; opacity: 0.8;"></i>
                     </div>
                     <h3 class="mb-1 font-weight-bold"><?= $upcoming_this_week ?></h3>
-                    <p class="mb-0 small opacity-75">This Week</p>
+                    <p class="mb-0 small opacity-75">Next 7 Days</p>
                 </div>
             </div>
         </div>
@@ -208,6 +212,7 @@ ob_start();
                             <div class="event-item mb-3 p-3 border rounded" style="border-left: 4px solid <?= getEventTypeColor($event['type_name'], $event_type_colors) ?>; transition: all 0.3s ease;" 
                                  onmouseover="this.style.backgroundColor='#f8f9fa'; this.style.transform='translateX(5px)'" 
                                  onmouseout="this.style.backgroundColor=''; this.style.transform='translateX(0)'">
+                                <?php if($event['poster_url']):?><button type="button" class="member-event-poster" data-toggle="modal" data-target="#communicationPosterPreview" data-poster-src="<?= htmlspecialchars($event['poster_url'],ENT_QUOTES,'UTF-8') ?>" data-poster-title="<?= htmlspecialchars($event['name'],ENT_QUOTES,'UTF-8') ?>" aria-label="Enlarge poster: <?= htmlspecialchars($event['name'],ENT_QUOTES,'UTF-8') ?>"><img loading="lazy" src="<?= htmlspecialchars($event['poster_url'],ENT_QUOTES,'UTF-8') ?>" alt="<?= htmlspecialchars($event['name'],ENT_QUOTES,'UTF-8') ?> poster"></button><?php endif;?>
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <h6 class="mb-1 font-weight-bold text-dark"><?= htmlspecialchars($event['name']) ?></h6>
                                     <?php if ($event['is_registered']): ?>
@@ -239,12 +244,12 @@ ob_start();
                                     <?php endif; ?>
                                 </div>
                                 <?php if ($event['description']): ?>
-                                    <p class="text-muted small mb-2"><?= htmlspecialchars(substr($event['description'], 0, 100)) ?><?= strlen($event['description']) > 100 ? '...' : '' ?></p>
+                                    <p class="text-muted small mb-2"><?= htmlspecialchars(mb_substr($event['description'], 0, 100)) ?><?= mb_strlen($event['description']) > 100 ? '...' : '' ?></p>
                                 <?php endif; ?>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <small class="text-muted">
                                         <i class="fas fa-users mr-1"></i>
-                                        <?= $event['registration_count'] ?> registered
+                                        <?= number_format((int)$event['registration_count']) ?> registered
                                     </small>
                                     <a href="event_register.php?event_id=<?= $event['id'] ?>" class="btn btn-sm btn-outline-primary">
                                         <i class="fas fa-eye mr-1"></i>View Details
@@ -255,7 +260,7 @@ ob_start();
                         
                         <?php if (count($events) > 10): ?>
                             <div class="text-center mt-3">
-                                <small class="text-muted">Showing first 10 of <?= count($events) ?> events</small>
+                                <small class="text-muted">Showing first 10 of <?= count($events) ?> events</small><br><a class="btn btn-sm btn-outline-primary mt-2" href="event_board.php">Browse all event posters</a>
                             </div>
                         <?php endif; ?>
                     <?php else: ?>
@@ -264,7 +269,7 @@ ob_start();
                                 <i class="fas fa-calendar-times text-muted" style="font-size: 3rem;"></i>
                             </div>
                             <h6 class="text-muted mb-2">No Upcoming Events</h6>
-                            <p class="text-muted small mb-0">Check back later for new events and activities.</p>
+                            <p class="text-muted small mb-0">Check back later for new events and activities.</p><a href="event_board.php?period=past" class="btn btn-sm btn-outline-primary mt-3">View past events</a>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -273,17 +278,23 @@ ob_start();
     </div>
 </div>
 
+</div>
+<?php require __DIR__.'/../includes/communication_poster_preview.php'; ?>
 <style>
-.event-item:hover {
+.member-event-poster{float:left;width:84px;height:112px;margin:0 .75rem .5rem 0;padding:0;border:1px solid #dce5e5;border-radius:8px;overflow:hidden;background:#f0f5f2;cursor:zoom-in}
+.member-event-poster img{width:100%;height:100%;object-fit:contain;display:block}
+.member-event-poster:focus-visible{outline:3px solid #21746d;outline-offset:2px}
+.member-events-page .event-item:after{content:"";display:block;clear:both}
+.member-events-page .event-item:hover {
     cursor: pointer;
     box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
 }
 
-.card {
+.member-events-page .card {
     transition: all 0.3s ease;
 }
 
-.card:hover {
+.member-events-page .card:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
 }
@@ -306,5 +317,5 @@ ob_start();
 
 <?php
 $page_content = ob_get_clean();
-include '../includes/layout.php';
+include __DIR__.'/../includes/layout.php';
 
