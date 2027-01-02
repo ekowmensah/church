@@ -1,14 +1,11 @@
 {
-    "default_provider": "hubtel",
-    "arkesel": {
-        "api_key": "cHZtY1B3SW5sZ05iUEJOVmZ1QXA",
-        "sender": "MyFreeman",
-        "url": "https:\/\/sms.arkesel.com\/api\/v2\/sms\/send"
-    },
-    "hubtel": {
-        "api_key": "noqtbbwi",
-        "api_secret": "rxaejipl",
-        "sender": "FREEMANCHAP",
-        "url": "https:\/\/sms.hubtel.com\/v1\/messages\/send"
-    }
+  "default_provider": "hubtel",
+  "arkesel": {
+    "sender": "MyFreeman",
+    "url": "https://sms.arkesel.com/api/v2/sms/send"
+  },
+  "hubtel": {
+    "sender": "FREEMANCHAP",
+    "url": "https://sms.hubtel.com/v1/messages/send"
+  }
 }

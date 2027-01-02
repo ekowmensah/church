@@ -1,16 +1,8 @@
 <?php
 //session_start();
-// Load server-local secrets before any service reads getenv(). The unsafe
-// factory name refers to putenv() support; the file itself remains server-side
-// and must never be committed or exposed to the browser.
-$projectRoot = dirname(__DIR__);
-$composerAutoload = $projectRoot . '/vendor/autoload.php';
-if (file_exists($composerAutoload)) {
-    require_once $composerAutoload;
-    if (class_exists('Dotenv\\Dotenv') && file_exists($projectRoot . '/.env')) {
-        Dotenv\Dotenv::createUnsafeMutable($projectRoot)->safeLoad();
-    }
-}
+// Load local configuration and private credentials without exposing them to Git.
+require_once __DIR__.'/../helpers/environment.php';
+require_once __DIR__.'/../helpers/sms_configuration.php';
 require_once __DIR__ . '/timezone.php';
 initialize_app_timezone();
 // Base URL for the application
@@ -37,20 +29,11 @@ $conn = $GLOBALS['conn'];
 // Includes may provide an existing connection. Ensure its session uses the
 // same timezone as PHP as well.
 initialize_app_timezone($conn);
-// SMS Provider configuration
-// Always load from sms_settings.json if present
-$sms_settings_file = __DIR__.'/sms_settings.json';
-$sms_settings = [];
-if (file_exists($sms_settings_file)) {
-    $decodedSmsSettings = json_decode((string) file_get_contents($sms_settings_file), true);
-    $sms_settings = is_array($decodedSmsSettings) ? $decodedSmsSettings : [];
-}
-if (!defined('ARKESEL_API_KEY')) {
-    define('ARKESEL_API_KEY', (string) ($sms_settings['arkesel_api_key'] ?? (getenv('ARKESEL_API_KEY') ?: '')));
-}
-if (!defined('SMS_SENDER')) {
-    define('SMS_SENDER', (string) ($sms_settings['sms_sender'] ?? (getenv('SMS_SENDER') ?: 'FMC-KM')));
-}
+// Provider credentials come from private storage or the server environment.
+try {$sms_settings=sms_configuration_load();}
+catch (Throwable $error) {error_log('SMS configuration is unavailable.');$sms_settings=['default_provider'=>'arkesel','arkesel'=>[],'hubtel'=>[]];}
+if (!defined('ARKESEL_API_KEY')) define('ARKESEL_API_KEY',(string)($sms_settings['arkesel']['api_key']??''));
+if (!defined('SMS_SENDER')) define('SMS_SENDER',(string)($sms_settings[$sms_settings['default_provider']]['sender']??'FMC-KM'));
 if (!defined('PAYSTACK_SECRET_KEY')) {
     define('PAYSTACK_SECRET_KEY', (string) (getenv('PAYSTACK_SECRET_KEY') ?: ($_ENV['PAYSTACK_SECRET_KEY'] ?? $_SERVER['PAYSTACK_SECRET_KEY'] ?? '')));
 }

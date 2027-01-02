@@ -5,14 +5,7 @@
  * This file contains the database connection settings for the application.
  */
 
-// Load environment variables if available
-if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
-    require_once __DIR__ . '/../vendor/autoload.php';
-    if (file_exists(__DIR__ . '/../.env')) {
-        $dotenv = Dotenv\Dotenv::createMutable(__DIR__ . '/..');
-        $dotenv->safeLoad();
-    }
-}
+require_once __DIR__.'/../helpers/environment.php';
 require_once __DIR__ . '/timezone.php';
 initialize_app_timezone();
 

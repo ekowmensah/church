@@ -7,18 +7,12 @@
  * 
  * Usage:
  * - Run via command line: php birthday_sms_sender.php
- * - Run via web browser: http://yoursite.com/scripts/birthday_sms_sender.php?key=YOUR_SECRET_KEY
+ * - Web execution is disabled; use the CLI or the Windows scheduled-task script.
  * - Schedule to run daily at 8:00 AM
  */
 
-// Security check for web access
-if (isset($_GET['key'])) {
-    $secret_key = '1234567890'; // Change this to a secure key
-    if ($_GET['key'] !== $secret_key) {
-        http_response_code(403);
-        die('Unauthorized access');
-    }
-}
+// A web request must never send scheduled SMS or expose a shared URL key.
+if (PHP_SAPI !== 'cli') {http_response_code(403);exit('This task is CLI-only.');}
 
 // Include required files
 require_once __DIR__ . '/../config/config.php';
@@ -273,16 +267,6 @@ function ensure_sms_logs_type_column() {
     }
 }
 
-// Run the script
-if (php_sapi_name() === 'cli' || isset($_GET['key'])) {
-    // Ensure database table is ready
-    ensure_sms_logs_type_column();
-    
-    // Process birthday SMS
-    process_birthday_sms();
-} else {
-    // Prevent direct web access without key
-    http_response_code(403);
-    echo "Access denied. This script requires authentication.";
-}
-?>
+// Only CLI execution can reach this point.
+ensure_sms_logs_type_column();
+process_birthday_sms();

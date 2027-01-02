@@ -4,16 +4,9 @@
  * Uses the new payproxyapi.hubtel.com/items/initiate endpoint
  */
 
-// Load environment variables if not already loaded
-if (!function_exists('getenv') || !getenv('HUBTEL_API_KEY')) {
-    if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
-        require_once __DIR__ . '/../vendor/autoload.php';
-        $dotenv = Dotenv\Dotenv::createMutable(__DIR__ . '/..');
-        $dotenv->safeLoad();
-    }
-}
+require_once __DIR__.'/environment.php';
+require_once __DIR__.'/sensitive_data.php';
 
-// Define constants if not already defined
 if (!defined('HUBTEL_API_KEY') && getenv('HUBTEL_API_KEY')) {
     define('HUBTEL_API_KEY', getenv('HUBTEL_API_KEY'));
 }
@@ -55,13 +48,9 @@ function create_hubtel_checkout_v2($params) {
             'success' => false, 
             'error' => 'Hubtel API credentials not set', 
             'debug' => [
-                'api_key_set' => !empty($api_key),
-                'api_secret_set' => !empty($api_secret),
-                'merchant_account_set' => !empty($merchant_account),
-                'getenv_api_key' => getenv('HUBTEL_API_KEY'),
-                'env_api_key' => $_ENV['HUBTEL_API_KEY'] ?? null,
-                'server_api_key' => $_SERVER['HUBTEL_API_KEY'] ?? null,
-                'defined_api_key' => defined('HUBTEL_API_KEY') ? 'yes' : 'no'
+                'api_key_configured' => !empty($api_key),
+                'api_secret_configured' => !empty($api_secret),
+                'merchant_account_configured' => !empty($merchant_account)
             ]
         ];
     }
@@ -101,10 +90,9 @@ function create_hubtel_checkout_v2($params) {
     $headers = [
         'Content-Type: application/json',
         'Accept: application/json',
-      //  'Authorization: Basic ' . base64_encode($api_key . ':' . $api_secret)
-        'Authorization: Basic UTFad3JtTQo0OTcxNTYyMDM3NTk0YTdmYTBmZWNjYmUxYmRhODM2ZA=='
+        'Authorization: Basic ' . base64_encode($api_key . ':' . $api_secret)
     ];
-    
+
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, $request_body);
@@ -125,14 +113,17 @@ function create_hubtel_checkout_v2($params) {
     $log_data = [
         'timestamp' => date('Y-m-d H:i:s'),
         'request' => $data,
-        'response_headers' => $raw_headers,
-        'response' => $body ? json_decode($body, true) : null,
+        'response_headers' => sensitive_data_redact($raw_headers),
+        'response' => sensitive_data_redact($body ? json_decode($body, true) : null),
         'http_code' => $http_code,
         'curl_error' => $curl_error
     ];
     
-    $log_file = __DIR__ . '/../logs/hubtel_api_v2.log';
-    file_put_contents($log_file, json_encode($log_data, JSON_PRETTY_PRINT) . "\n\n", FILE_APPEND);
+    try {
+        $log_file=app_private_file('hubtel_api_v2.log',true);
+        file_put_contents($log_file,json_encode(sensitive_data_redact($log_data),JSON_PRETTY_PRINT)."\n\n",FILE_APPEND|LOCK_EX);
+        chmod($log_file,0600);
+    } catch (Throwable $error) {error_log('Hubtel diagnostic log could not be written.');}
     
     // Process response
     if ($http_code === 200 && $body) {
@@ -156,8 +147,8 @@ function create_hubtel_checkout_v2($params) {
         'error' => 'Unknown error', 
         'debug' => [
             'http_code' => $http_code,
-            'response_headers' => $raw_headers,
-            'response' => $body ? json_decode($body, true) : null,
+            'response_headers' => sensitive_data_redact($raw_headers),
+            'response' => sensitive_data_redact($body ? json_decode($body, true) : null),
             'curl_error' => $curl_error
         ]
     ];

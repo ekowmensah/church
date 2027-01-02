@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__.'/../config/config.php';
+require_once __DIR__.'/../helpers/sms_configuration.php';
+require_once __DIR__.'/../helpers/sensitive_data.php';
 
 function process_template($message, $data = []) {
     if (empty($data)) return $message;
@@ -69,14 +71,12 @@ function send_sms($recipients, $message, $sender = null, $template_data = [], $p
 }
 
 function get_sms_config() {
-    $config_file = __DIR__.'/../config/sms_settings.json';
-    if (!file_exists($config_file)) {
-        return null;
-    }
-    return json_decode(file_get_contents($config_file), true);
+    try {return sms_configuration_load();}
+    catch (Throwable $error) {error_log('SMS configuration is unavailable.');return null;}
 }
 
 function send_arkesel_sms($recipients, $message, $sender, $config) {
+    if (empty($config['api_key'])) return ['status'=>'error','message'=>'Arkesel credentials are not configured.'];
     $url = $config['url'];
     $payload = [
         'sender' => $sender,
@@ -120,7 +120,7 @@ function send_arkesel_sms($recipients, $message, $sender, $config) {
     
     if (empty($response)) {
         $error_msg = 'Empty response from Arkesel API';
-        error_log($error_msg);
+        error_log(sensitive_data_redact($error_msg));
         return ['status' => 'error', 'message' => $error_msg];
     }
     
@@ -198,7 +198,7 @@ function send_hubtel_sms($recipients, $message, $sender, $config) {
     
     if (empty($response)) {
         $error_msg = 'Empty response from Hubtel SMS API';
-        error_log($error_msg);
+        error_log(sensitive_data_redact($error_msg));
         return ['status' => 'error', 'message' => $error_msg];
     }
     
@@ -318,7 +318,7 @@ function log_sms(
     $provider_config = is_array($sms_config) ? ($sms_config[$actual_provider] ?? []) : [];
     $actual_sender = $sender ?: ($provider_config['sender'] ?? null);
     $status = strtolower((string) ($result['status'] ?? '')) === 'success' ? 'success' : 'fail';
-    $response = json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    $response = json_encode(sensitive_data_redact($result), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     if ($response === false) {
         $response = '{"status":"error","message":"Provider response could not be encoded."}';
     }

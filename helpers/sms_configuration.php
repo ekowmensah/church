@@ -1,0 +1,40 @@
+<?php
+require_once __DIR__.'/private_storage.php';
+
+function sms_configuration_load(): array {
+    $settings=['default_provider'=>'arkesel',
+        'arkesel'=>['sender'=>'FMC-KM','url'=>'https://sms.arkesel.com/api/v2/sms/send'],
+        'hubtel'=>['sender'=>'FMC-KM','url'=>'https://sms.hubtel.com/v1/messages/send']];
+    $public=__DIR__.'/../config/sms_settings.json';
+    if (is_file($public)) {
+        $defaults=json_decode((string)file_get_contents($public),true,512,JSON_THROW_ON_ERROR);
+        // Public defaults are never a source of credentials.
+        foreach(['arkesel','hubtel'] as $provider) foreach(['sender','url'] as $field) {
+            if (isset($defaults[$provider][$field])) $settings[$provider][$field]=(string)$defaults[$provider][$field];
+        }
+        if (in_array($defaults['default_provider']??'', ['arkesel','hubtel'],true)) $settings['default_provider']=$defaults['default_provider'];
+    }
+    $path=app_private_file('sms_settings.json');
+    if ($path && is_file($path)) {
+        $private=json_decode((string)file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
+        if (!is_array($private)) throw new RuntimeException('Invalid private SMS configuration.');
+        $settings=array_replace_recursive($settings,$private);
+    }
+    $environment=['arkesel'=>['api_key'=>'ARKESEL_API_KEY'],
+        'hubtel'=>['api_key'=>'SMS_HUBTEL_API_KEY','api_secret'=>'SMS_HUBTEL_API_SECRET']];
+    foreach($environment as $provider=>$fields) foreach($fields as $field=>$variable) {
+        $value=(string)(getenv($variable) ?: '');
+        if ($value!=='') $settings[$provider][$field]=$value;
+        else $settings[$provider][$field]=(string)($settings[$provider][$field]??'');
+    }
+    if (getenv('SMS_SENDER')) foreach(['arkesel','hubtel'] as $provider) $settings[$provider]['sender']=(string)getenv('SMS_SENDER');
+    return $settings;
+}
+
+function sms_configuration_save(array $settings): void {
+    if (!in_array($settings['default_provider']??'', ['arkesel','hubtel'],true)) throw new InvalidArgumentException('Choose a valid SMS provider.');
+    foreach (['arkesel'=>['api_key'=>'ARKESEL_API_KEY'],'hubtel'=>['api_key'=>'SMS_HUBTEL_API_KEY','api_secret'=>'SMS_HUBTEL_API_SECRET']] as $provider=>$fields) {
+        foreach($fields as $field=>$variable) if (getenv($variable)) unset($settings[$provider][$field]);
+    }
+    app_private_write_json('sms_settings.json',$settings);
+}

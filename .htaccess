@@ -5,3 +5,18 @@
 <FilesMatch "^\.env(?:\..*)?$">
     Require all denied
 </FilesMatch>
+Options -Indexes
+
+# Never serve repository internals, including packed historical credentials.
+<IfModule mod_alias.c>
+    RedirectMatch 403 "(?i)/\.(?:git|svn|hg)(?:/|$)"
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\.(git|svn|hg)(/|$) - [F,L,NC]
+</IfModule>
+
+# Database exports, credential stores and diagnostics are not public assets.
+<FilesMatch "(?i)(\.(?:sql(?:\.(?:gz|bz2|xz|zip))?|dump|sqlite3?|db|pem|key|p12|pfx|jks|keystore|pack|idx|old|orig|save|swp)$|^\.(?:git|svn|hg)|^(?:birthday_sms_sender|encoder)\.php$)">
+    Require all denied
+</FilesMatch>

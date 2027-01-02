@@ -1,43 +1,9 @@
 <?php
-// Load .env if not already loaded
-if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
-    require_once __DIR__ . '/../vendor/autoload.php';
-    if (class_exists('Dotenv\Dotenv')) {
-        $dotenv = Dotenv\Dotenv::createMutable(dirname(__DIR__, 1));
-        $dotenv->safeLoad();
-        if (method_exists($dotenv, 'overload')) {
-            $dotenv->overload();
-        }
-    }
+require_once __DIR__.'/environment.php';
+foreach (['HUBTEL_API_KEY', 'HUBTEL_API_SECRET', 'HUBTEL_MERCHANT_ACCOUNT', 'HUBTEL_STATUS_CLIENT_ID', 'HUBTEL_STATUS_CLIENT_SECRET', 'HUBTEL_COLLECTION_ACCOUNT_NUMBER', 'HUBTEL_CLIENT_ID', 'HUBTEL_CLIENT_SECRET'] as $environmentName) {
+    if (!defined($environmentName) && getenv($environmentName)!==false && getenv($environmentName)!=='') define($environmentName,getenv($environmentName));
 }
 
-// Fallback: If getenv() still fails, manually parse .env and define constants
-function define_env_constant($key) {
-    if (getenv($key)) return;
-    $envPath = __DIR__ . '/../.env';
-    if (!file_exists($envPath)) return;
-    $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ($lines as $line) {
-        if (strpos(trim($line), '#') === 0) continue;
-        if (strpos($line, '=') !== false) {
-            list($envKey, $envValue) = explode('=', $line, 2);
-            $envKey = trim($envKey);
-            $envValue = trim($envValue);
-            if ($envKey === $key && !defined($key)) {
-                define($key, $envValue);
-                break;
-            }
-        }
-    }
-}
-define_env_constant('HUBTEL_API_KEY');
-define_env_constant('HUBTEL_API_SECRET');
-define_env_constant('HUBTEL_MERCHANT_ACCOUNT');
-define_env_constant('HUBTEL_STATUS_CLIENT_ID');
-define_env_constant('HUBTEL_STATUS_CLIENT_SECRET');
-define_env_constant('HUBTEL_COLLECTION_ACCOUNT_NUMBER');
-define_env_constant('HUBTEL_CLIENT_ID');
-define_env_constant('HUBTEL_CLIENT_SECRET');
 require_once __DIR__ . '/../services/PaymentGatewayCallbackService.php';
 
 /**

@@ -1,38 +1,10 @@
 <?php
-// Load .env if not already loaded
-if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
-    require_once __DIR__ . '/../vendor/autoload.php';
-    if (class_exists('Dotenv\Dotenv')) {
-        // Use createMutable so getenv() works, and call overload() for full compatibility
-        $dotenv = Dotenv\Dotenv::createMutable(dirname(__DIR__, 1));
-        $dotenv->safeLoad();
-        if (method_exists($dotenv, 'overload')) {
-            $dotenv->overload();
-        }
-    }
+require_once __DIR__.'/environment.php';
+require_once __DIR__.'/sensitive_data.php';
+
+foreach (['HUBTEL_API_KEY', 'HUBTEL_API_SECRET', 'HUBTEL_MERCHANT_ACCOUNT'] as $environmentName) {
+    if (!defined($environmentName) && getenv($environmentName)!==false && getenv($environmentName)!=='') define($environmentName,getenv($environmentName));
 }
-// Fallback: If getenv() still fails, manually parse .env and define constants
-function define_env_constant($key) {
-    if (getenv($key)) return;
-    $envPath = __DIR__ . '/../.env';
-    if (!file_exists($envPath)) return;
-    $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ($lines as $line) {
-        if (strpos(trim($line), '#') === 0) continue;
-        if (strpos($line, '=') !== false) {
-            list($envKey, $envValue) = explode('=', $line, 2);
-            $envKey = trim($envKey);
-            $envValue = trim($envValue);
-            if ($envKey === $key && !defined($key)) {
-                define($key, $envValue);
-                break;
-            }
-        }
-    }
-}
-define_env_constant('HUBTEL_API_KEY');
-define_env_constant('HUBTEL_API_SECRET');
-define_env_constant('HUBTEL_MERCHANT_ACCOUNT');
 
 // helpers/hubtel_payment.php
 // Hubtel payment integration utility
@@ -55,17 +27,9 @@ function create_hubtel_checkout($params) {
     $merchant_account = $readEnv('HUBTEL_MERCHANT_ACCOUNT', 'HUBTEL_MERCHANT_ACCOUNT');
     if (!$api_key || !$api_secret || !$merchant_account) {
         $debug = [
-            'getenv_api_key' => getenv('HUBTEL_API_KEY'),
-            'env_api_key' => $_ENV['HUBTEL_API_KEY'] ?? null,
-            'server_api_key' => $_SERVER['HUBTEL_API_KEY'] ?? null,
-            'getenv_api_secret' => getenv('HUBTEL_API_SECRET'),
-            'getenv_merchant_account' => getenv('HUBTEL_MERCHANT_ACCOUNT'),
-            'defined_api_key' => defined('HUBTEL_API_KEY') ? HUBTEL_API_KEY : null,
-            'defined_api_secret' => defined('HUBTEL_API_SECRET') ? HUBTEL_API_SECRET : null,
-            'defined_merchant_account' => defined('HUBTEL_MERCHANT_ACCOUNT') ? HUBTEL_MERCHANT_ACCOUNT : null,
-            'dot_env_loaded' => class_exists('Dotenv\\Dotenv') ? 'yes' : 'no',
-            'file_exists_vendor_autoload' => file_exists(__DIR__ . '/../vendor/autoload.php') ? 'yes' : 'no',
-            'env_file_path' => realpath(__DIR__ . '/../.env'),
+            'api_key_configured' => !empty($api_key),
+            'api_secret_configured' => !empty($api_secret),
+            'merchant_account_configured' => !empty($merchant_account)
         ];
         return ['success' => false, 'error' => 'Hubtel API credentials not set', 'debug' => $debug];
     }
@@ -104,10 +68,10 @@ function create_hubtel_checkout($params) {
     if ($curl_error) {
         return ['success' => false, 'error' => $curl_error, 'debug' => [
             'request_body' => $request_body,
-            'headers' => $headers,
+            'headers' => sensitive_data_redact($headers),
             'http_code' => $http_code,
             'curl_error' => $curl_error,
-            'response' => $response
+            'response' => sensitive_data_redact($response)
         ]];
     }
     $json = $response ? json_decode($response, true) : null;
@@ -130,9 +94,9 @@ function create_hubtel_checkout($params) {
     } else {
         return ['success' => false, 'error' => $json['message'] ?? 'Unknown error', 'debug' => [
             'request_body' => $request_body,
-            'headers' => $headers,
+            'headers' => sensitive_data_redact($headers),
             'http_code' => $http_code,
-            'response' => $response
+            'response' => sensitive_data_redact($response)
         ]];
     }
 }
