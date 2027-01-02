@@ -13,6 +13,10 @@ $fixture['DB_PASS']=' spaced # fixture $ value ';
 expect_database_config(app_database_settings(static fn($key)=>$fixture[$key]??null)['DB_PASS']===$fixture['DB_PASS'],'Password characters were changed.');
 $defaults=app_database_settings(static fn($key)=>null);
 expect_database_config($defaults['DB_NAME']==='myfreemangitbak','Database defaults are inconsistent.');
+expect_database_config(str_contains(app_database_failure_hint(1045),'rejected the login'),'Login failures need an authentication diagnostic.');
+expect_database_config(str_contains(app_database_failure_hint(1044),'privileges'),'Database access failures need a privilege diagnostic.');
+expect_database_config(str_contains(app_database_failure_hint(1049),'does not exist'),'Missing databases need a distinct diagnostic.');
+expect_database_config(str_contains(app_database_failure_hint(2002),'socket'),'Socket failures need a connection diagnostic.');
 $saved=[getenv('DB_PASS'),$_ENV['DB_PASS']??null,$_SERVER['DB_PASS']??null];
 try {
     putenv('DB_PASS=0');$_ENV['DB_PASS']='stale-fixture';$_SERVER['DB_PASS']='stale-fixture';

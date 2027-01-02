@@ -4,6 +4,12 @@ if (PHP_SAPI!=='cli') {http_response_code(403);exit;}
 $names=['DB_HOST','DB_PORT','DB_NAME','DB_USER','DB_PASS'];$preexisting=[];
 foreach($names as $name) $preexisting[$name]=getenv($name)!==false || isset($_ENV[$name]) || isset($_SERVER[$name]);
 $root=dirname(__DIR__,2);
+echo 'PHP CLI: '.PHP_VERSION.PHP_EOL;
+echo 'MySQLi extension: '.(extension_loaded('mysqli')?'available':'MISSING').PHP_EOL;
+if (!extension_loaded('mysqli')) {
+    file_put_contents('php://stderr',"Use a PHP CLI binary with mysqli enabled; this CLI cannot test database credentials.\n");
+    exit(1);
+}
 echo 'Site .env: '.(is_readable($root.'/.env')?'readable':(is_file($root.'/.env')?'unreadable':'missing')).PHP_EOL;
 require_once $root.'/helpers/database_connection.php';
 $settings=app_database_settings();

@@ -68,4 +68,8 @@ This prints the effective database host, name and user, indicates whether an
 existing server environment variable overrides `.env`, and hides the password.
 It then attempts a login and a read-only `SELECT 1`. The script is CLI-only.
 The password key is `DB_PASS`, not `DB_PASSWORD`. Connection failures return a
-generic page; the PHP error log records the numeric database error code.
+generic web page; the PHP error log records the numeric database error code.
+The CLI check reports the PHP version and MySQLi availability, and connection
+failures include a numeric error code and a fixed explanation without driver
+messages or passwords. A missing MySQLi CLI extension must be resolved before
+this command can test credentials; the website may use a different PHP binary.
