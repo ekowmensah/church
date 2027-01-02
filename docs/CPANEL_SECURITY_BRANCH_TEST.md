@@ -57,3 +57,15 @@ still supported as an optional configuration.
 
 No database migration is required for this security update. Keep the new branch
 unmerged until the cPanel staging checks are satisfactory.
+
+For a database login failure, run from the staging directory in cPanel Terminal:
+
+```sh
+php scripts/security/check_database.php --connect
+```
+
+This prints the effective database host, name and user, indicates whether an
+existing server environment variable overrides `.env`, and hides the password.
+It then attempts a login and a read-only `SELECT 1`. The script is CLI-only.
+The password key is `DB_PASS`, not `DB_PASSWORD`. Connection failures return a
+generic page; the PHP error log records the numeric database error code.

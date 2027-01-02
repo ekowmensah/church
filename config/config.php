@@ -2,6 +2,7 @@
 //session_start();
 // Load local configuration and private credentials without exposing them to Git.
 require_once __DIR__.'/../helpers/environment.php';
+require_once __DIR__.'/../helpers/database_connection.php';
 require_once __DIR__.'/../helpers/sms_configuration.php';
 require_once __DIR__ . '/timezone.php';
 initialize_app_timezone();
@@ -13,17 +14,7 @@ if (!defined('BASE_URL')) {
 // Database configuration
 // Ensure $conn is global for all includes
 if (!isset($GLOBALS['conn'])) {
-    $host = (string) (getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? $_SERVER['DB_HOST'] ?? 'localhost'));
-    $port = (int) (getenv('DB_PORT') ?: ($_ENV['DB_PORT'] ?? $_SERVER['DB_PORT'] ?? 3306));
-    $db   = (string) (getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? $_SERVER['DB_NAME'] ?? 'myfreemangitbak'));
-    $user = (string) (getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? $_SERVER['DB_USER'] ?? 'root'));
-    $pass = (string) (getenv('DB_PASS') ?: ($_ENV['DB_PASS'] ?? $_SERVER['DB_PASS'] ?? ''));
-    $GLOBALS['conn'] = new mysqli($host, $user, $pass, $db, $port);
-    if ($GLOBALS['conn']->connect_error) {
-        die('Connection failed: ' . $GLOBALS['conn']->connect_error);
-    }
-    $GLOBALS['conn']->set_charset('utf8mb4');
-    initialize_app_timezone($GLOBALS['conn']);
+    $GLOBALS['conn'] = app_database_connection();
 }
 $conn = $GLOBALS['conn'];
 // Includes may provide an existing connection. Ensure its session uses the
