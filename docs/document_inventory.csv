@@ -1,0 +1,122 @@
+path,decision,purpose
+AdminLTE/.github/CONTRIBUTING.md,archive/remove,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/.github/ISSUE_TEMPLATE/bug-report-for-adminlte-v3.1-x.md,archive/remove,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/.github/ISSUE_TEMPLATE/feature-request-for-adminlte-v4-x.md,archive/remove,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/CODE_OF_CONDUCT.md,archive/remove,Placeholder or superseded project/staging/status document
+AdminLTE/LICENSE,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/README.md,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/fullcalendar/LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/icheck-bootstrap/LICENSE,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/ion-rangeslider/License.md,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/jquery-mapael/maps/README.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/jquery-mousewheel/LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/jquery-ui/LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/raphael/license.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/select2/js/i18n/build.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-ar-AR.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-az-AZ.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-bg-BG.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-ca-ES.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-cs-CZ.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-da-DK.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-de-DE.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-el-GR.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-es-ES.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-es-EU.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-fa-IR.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-fi-FI.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-fr-FR.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-gl-ES.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-he-IL.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-hr-HR.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-hu-HU.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-id-ID.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-it-IT.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-ja-JP.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-ko-KR.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-lt-LT.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-lt-LV.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-mn-MN.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-nb-NO.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-nl-NL.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-pl-PL.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-pt-BR.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-pt-PT.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-ro-RO.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-ru-RU.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-sk-SK.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-sl-SI.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-sr-RS-Latin.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-sr-RS.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-sv-SE.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-ta-IN.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-th-TH.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-tr-TR.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-uk-UA.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-uz-UZ.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-vi-VN.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-zh-CN.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/lang/summernote-zh-TW.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/summernote-bs4.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/summernote-lite.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+AdminLTE/plugins/summernote/summernote.min.js.LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+Analysis complete for.docx,archive/remove,Non-runtime requirements/reference document or Office temporary file; archive original
+BIBLE CLASS BOOK-2.xlsx,archive/remove,Non-runtime requirements/reference document or Office temporary file; archive original
+MyFreeman Jhay (1).docx,archive/remove,Non-runtime requirements/reference document or Office temporary file; archive original
+MyFreeman Major Update.docx,archive/remove,Non-runtime requirements/reference document or Office temporary file; archive original
+MyFreeman Update with Groups.docx,archive/remove,Non-runtime requirements/reference document or Office temporary file; archive original
+README.md,keep,current application documentation
+api/rbac/README.md,keep,active migration/runbook/API reference
+api/rbac/WEEK4_SUMMARY.md,archive/remove,Placeholder or superseded project/staging/status document
+assets/LICENSE,keep,third-party library documentation or license; preserve provenance/license terms
+assets/PRO_UPGRADE.txt,archive/remove,Placeholder or superseded project/staging/status document
+assets/README.md,keep,third-party library documentation or license; preserve provenance/license terms
+assets/vendor/fontawesome-free/LICENSE.txt,keep,third-party library documentation or license; preserve provenance/license terms
+docs/CPANEL_SECURITY_BRANCH_TEST.md,archive/remove,Placeholder or superseded project/staging/status document
+docs/CREDENTIAL_SECURITY.md,keep,current application documentation
+docs/DEPLOYMENT.md,keep,current application documentation
+docs/PROJECT_REVIEW.md,keep,current application documentation
+docs/VIEWS_RESTRUCTURE_PLAN.md,keep,current application documentation
+migrations/2026_upgrade/CPANEL_ASSETS_MODULE_RUNBOOK.md,keep,active migration/runbook/API reference
+migrations/2026_upgrade/README.md,keep,active migration/runbook/API reference
+migrations/2026_upgrade/REQUIREMENTS_TRACEABILITY.md,keep,active migration/runbook/API reference
+migrations/2026_upgrade/SHARED_HOSTING_DEPLOY.md,keep,active migration/runbook/API reference
+readme,archive/remove,Placeholder or superseded project/staging/status document
+tests/README.md,keep,current application documentation
+tests/TEST_RESULTS.md,archive/remove,Placeholder or superseded project/staging/status document
+tmp/age_ajax_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/age_csv_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/age_detail_csv_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/age_final_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/age_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/class_ajax_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/class_csv_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/class_final_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/class_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/day_final_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/dayborn_ajax2_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/dayborn_ajax_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/dayborn_detail_csv_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/dayborn_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/dayborn_summary_csv_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/made_ajax_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/made_csv_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/made_final_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/made_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/made_search_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/org_ajax_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/org_csv_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/org_final_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+tmp/org_headers.txt,archive/remove,Generated HTTP/report captures; no runtime references
+vendor/composer/LICENSE,keep,third-party library documentation or license; preserve provenance/license terms
+vendor/graham-campbell/result-type/LICENSE,keep,third-party library documentation or license; preserve provenance/license terms
+vendor/phpoption/phpoption/LICENSE,keep,third-party library documentation or license; preserve provenance/license terms
+vendor/symfony/polyfill-ctype/LICENSE,keep,third-party library documentation or license; preserve provenance/license terms
+vendor/symfony/polyfill-ctype/README.md,keep,third-party library documentation or license; preserve provenance/license terms
+vendor/symfony/polyfill-mbstring/LICENSE,keep,third-party library documentation or license; preserve provenance/license terms
+vendor/symfony/polyfill-mbstring/README.md,keep,third-party library documentation or license; preserve provenance/license terms
+vendor/symfony/polyfill-php80/LICENSE,keep,third-party library documentation or license; preserve provenance/license terms
+vendor/symfony/polyfill-php80/README.md,keep,third-party library documentation or license; preserve provenance/license terms
+vendor/vlucas/phpdotenv/LICENSE,keep,third-party library documentation or license; preserve provenance/license terms
+views/43 access_dashboard.txt,archive/remove,"Ad hoc permission database export, unused by application"
+~$Freeman Major Update.docx,archive/remove,Non-runtime requirements/reference document or Office temporary file; archive original

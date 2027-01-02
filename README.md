@@ -6,20 +6,35 @@
 - Bootstrap
 
 ## Structure
-- `assets/`: CSS, JS, images
-- `config/`: Configuration files
-- `includes/`: Common page parts
-- `modules/`: Core app modules
-- `api/`: AJAX endpoints
-- `templates/`: Page templates
-- `uploads/`: Uploaded files
-- `logs/`: Log files
+- `views/`: Current page entry points, reports, partials and legacy AJAX handlers.
+- `controllers/`, `services/`, `models/`, `helpers/`: Application behavior and data access.
+- `api/`: API endpoints.
+- `includes/`, `templates/`, `modules/`: Shared rendering and existing module code.
+- `assets/`, `AdminLTE/`: Application assets and required third-party libraries.
+- `config/`: Configuration bootstrap and public defaults.
+- `database/`, `migrations/`, `sql/`: Schema history, migration runners and verification.
+- `scripts/`: CLI maintenance and cron commands; HTTP access is blocked.
+- `tests/`: Regression tests and their fixtures; HTTP access is blocked.
+- `uploads/`, `logs/`, `tmp/`: Runtime data; generated logs and temporary files stay out of Git.
+- `docs/`: Deployment, security, cleanup review and the views restructuring plan.
 
 ## Setup
-1. Import `mysql.sql` into your MySQL server.
-2. Configure DB credentials in `config/config.php`.
-3. Place project in your web server root.
-4. Access via browser.
+1. Install the dependencies using `composer install --no-dev`.
+2. Copy `.env.example` to the ignored `.env` and configure the deployment URL,
+   timezone and `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` settings.
+3. For an existing installation, use the production database and its reviewed
+   migration process. For a fresh installation, obtain an approved database
+   baseline and follow `migrations/2026_upgrade/README.md`; no `mysql.sql` baseline
+   is bundled in this repository. Never import staging data over production.
+4. Enable the supplied Apache access rules and make required runtime directories writable.
+5. Verify the database using `php scripts/security/check_database.php --connect`.
+
+An external private directory is optional. Site-local SMS settings use the
+ignored `.env.sms.json`; environment variables override stored settings. Never
+commit credential files or copy a staging `.env` into production.
+
+See [deployment](docs/DEPLOYMENT.md), [credential security](docs/CREDENTIAL_SECURITY.md),
+[cleanup review](docs/PROJECT_REVIEW.md), and [views restructuring plan](docs/VIEWS_RESTRUCTURE_PLAN.md).
 
 # Hubtel transaction-status configuration
 

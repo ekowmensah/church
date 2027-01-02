@@ -1,0 +1,377 @@
+current_path,module,role,proposed_path,phase
+views/.gitkeep,shared,directory placeholder,views/.gitkeep,retain
+views/.htaccess,administration,page,views/administration/.htaccess,3
+views/_nav_sms.php,communication,partial,views/communication/partials/_nav_sms.php,2
+views/access_reviews.php,administration,page,views/administration/access_reviews.php,3
+views/activity_logs.php,administration,page,views/administration/activity_logs.php,3
+views/adherent_list.php,visitors,page,views/visitors/adherent_list.php,3
+views/adherent_modals.php,visitors,partial,views/visitors/partials/adherent_modals.php,2
+views/adherent_scripts.php,visitors,partial,views/visitors/partials/adherent_scripts.php,2
+views/admin_member_edit.php,members,page,views/members/admin_member_edit.php,3
+views/ai_assistant_settings.php,administration,page,views/administration/ai_assistant_settings.php,3
+views/ajax_ai_assistant.php,administration,AJAX/API endpoint,api/administration/ajax_ai_assistant.php,4
+views/ajax_bible_class_attendance_queue.php,bible_classes,AJAX/API endpoint,api/bible_classes/ajax_bible_class_attendance_queue.php,4
+views/ajax_bulk_members.php,members,AJAX/API endpoint,api/members/ajax_bulk_members.php,4
+views/ajax_bulk_payment.php,payments,AJAX/API endpoint,api/payments/ajax_bulk_payment.php,4
+views/ajax_bulk_payments_single_member.php,payments,AJAX/API endpoint,api/payments/ajax_bulk_payments_single_member.php,4
+views/ajax_bulk_register_members.php,registration,AJAX/API endpoint,api/registration/ajax_bulk_register_members.php,4
+views/ajax_bulk_sms_queue.php,communication,AJAX/API endpoint,api/communication/ajax_bulk_sms_queue.php,4
+views/ajax_cash_denomination_check.php,payments,AJAX/API endpoint,api/payments/ajax_cash_denomination_check.php,4
+views/ajax_cash_denomination_history.php,payments,AJAX/API endpoint,api/payments/ajax_cash_denomination_history.php,4
+views/ajax_chat_drawer.php,communication,AJAX/API endpoint,api/communication/ajax_chat_drawer.php,4
+views/ajax_chat_presence.php,communication,AJAX/API endpoint,api/communication/ajax_chat_presence.php,4
+views/ajax_check_phone_duplicate.php,registration,AJAX/API endpoint,api/registration/ajax_check_phone_duplicate.php,4
+views/ajax_dashboard_insights.php,dashboards,AJAX/API endpoint,api/dashboards/ajax_dashboard_insights.php,4
+views/ajax_events.php,events,AJAX/API endpoint,api/events/ajax_events.php,4
+views/ajax_find_member_by_crn.php,members,AJAX/API endpoint,api/members/ajax_find_member_by_crn.php,4
+views/ajax_get_adherent_history.php,visitors,AJAX/API endpoint,api/visitors/ajax_get_adherent_history.php,4
+views/ajax_get_churches.php,churches,AJAX/API endpoint,api/churches/ajax_get_churches.php,4
+views/ajax_get_classes_by_church.php,bible_classes,AJAX/API endpoint,api/bible_classes/ajax_get_classes_by_church.php,4
+views/ajax_get_health_records.php,health,AJAX/API endpoint,api/health/ajax_get_health_records.php,4
+views/ajax_get_member_by_crn.php,members,AJAX/API endpoint,api/members/ajax_get_member_by_crn.php,4
+views/ajax_get_member_by_srn.php,sunday_school,AJAX/API endpoint,api/sunday_school/ajax_get_member_by_srn.php,4
+views/ajax_get_member_total_payments.php,payments,AJAX/API endpoint,api/payments/ajax_get_member_total_payments.php,4
+views/ajax_get_organizations_by_church.php,organizations,AJAX/API endpoint,api/organizations/ajax_get_organizations_by_church.php,4
+views/ajax_get_person_by_id.php,members,AJAX/API endpoint,api/members/ajax_get_person_by_id.php,4
+views/ajax_get_thread_messages.php,communication,AJAX/API endpoint,api/communication/ajax_get_thread_messages.php,4
+views/ajax_get_total_payments.php,payments,AJAX/API endpoint,api/payments/ajax_get_total_payments.php,4
+views/ajax_health_person_lookup.php,health,AJAX/API endpoint,api/health/ajax_health_person_lookup.php,4
+views/ajax_hubtel_checkout.php,payments,AJAX/API endpoint,api/payments/ajax_hubtel_checkout.php,4
+views/ajax_hubtel_checkout_v2.php,payments,AJAX/API endpoint,api/payments/ajax_hubtel_checkout_v2.php,4
+views/ajax_hubtel_status_check.php,payments,AJAX/API endpoint,api/payments/ajax_hubtel_status_check.php,4
+views/ajax_mark_adherent.php,visitors,AJAX/API endpoint,api/visitors/ajax_mark_adherent.php,4
+views/ajax_member_details.php,members,AJAX/API endpoint,api/members/ajax_member_details.php,4
+views/ajax_members_by_church.php,members,AJAX/API endpoint,api/members/ajax_members_by_church.php,4
+views/ajax_members_search.php,members,AJAX/API endpoint,api/members/ajax_members_search.php,4
+views/ajax_payment_analysis.php,payments,AJAX/API endpoint,api/payments/ajax_payment_analysis.php,4
+views/ajax_payment_types.php,payments,AJAX/API endpoint,api/payments/ajax_payment_types.php,4
+views/ajax_paystack_checkout.php,payments,AJAX/API endpoint,api/payments/ajax_paystack_checkout.php,4
+views/ajax_process_bulk_upload.php,payments,AJAX/API endpoint,api/payments/ajax_process_bulk_upload.php,4
+views/ajax_queue_sms.php,communication,AJAX/API endpoint,api/communication/ajax_queue_sms.php,4
+views/ajax_recent_payments.php,payments,AJAX/API endpoint,api/payments/ajax_recent_payments.php,4
+views/ajax_resend_registration_link.php,registration,AJAX/API endpoint,api/registration/ajax_resend_registration_link.php,4
+views/ajax_resend_sms.php,communication,AJAX/API endpoint,api/communication/ajax_resend_sms.php,4
+views/ajax_resend_token_sms.php,communication,AJAX/API endpoint,api/communication/ajax_resend_token_sms.php,4
+views/ajax_revert_adherent.php,visitors,AJAX/API endpoint,api/visitors/ajax_revert_adherent.php,4
+views/ajax_search_members.php,members,AJAX/API endpoint,api/members/ajax_search_members.php,4
+views/ajax_send_thread_message.php,communication,AJAX/API endpoint,api/communication/ajax_send_thread_message.php,4
+views/ajax_single_payment_member.php,payments,AJAX/API endpoint,api/payments/ajax_single_payment_member.php,4
+views/ajax_top_payment_types.php,payments,AJAX/API endpoint,api/payments/ajax_top_payment_types.php,4
+views/ajax_user_access_member_by_crn.php,members,AJAX/API endpoint,api/members/ajax_user_access_member_by_crn.php,4
+views/ajax_users_by_church.php,churches,AJAX/API endpoint,api/churches/ajax_users_by_church.php,4
+views/ajax_users_by_organization.php,organizations,AJAX/API endpoint,api/organizations/ajax_users_by_organization.php,4
+views/ajax_users_by_role.php,administration,AJAX/API endpoint,api/administration/ajax_users_by_role.php,4
+views/ajax_validate_member.php,members,AJAX/API endpoint,api/members/ajax_validate_member.php,4
+views/ajax_validate_role.php,administration,AJAX/API endpoint,api/administration/ajax_validate_role.php,4
+views/ajax_validate_user.php,administration,AJAX/API endpoint,api/administration/ajax_validate_user.php,4
+views/asset_approval_action.php,assets,mutation handler,controllers/assets/asset_approval_action.php,4; confirm HTTP method and form handling
+views/asset_approval_list.php,assets,page,views/assets/asset_approval_list.php,3
+views/asset_audit_list.php,assets,page,views/assets/asset_audit_list.php,3
+views/asset_delete.php,assets,mutation handler,controllers/assets/asset_delete.php,4; confirm HTTP method and form handling
+views/asset_department_form.php,assets,page,views/assets/asset_department_form.php,3
+views/asset_department_list.php,assets,page,views/assets/asset_department_list.php,3
+views/asset_department_toggle.php,assets,mutation handler,controllers/assets/asset_department_toggle.php,4; confirm HTTP method and form handling
+views/asset_document_delete.php,assets,mutation handler,controllers/assets/asset_document_delete.php,4; confirm HTTP method and form handling
+views/asset_document_download.php,assets,authorized file/image response,controllers/assets/asset_document_download.php,4; preserve response bytes and URL
+views/asset_export.php,assets,export response,controllers/assets/exports/asset_export.php,4
+views/asset_form.php,assets,page,views/assets/asset_form.php,3
+views/asset_group_form.php,assets,page,views/assets/asset_group_form.php,3
+views/asset_group_list.php,assets,page,views/assets/asset_group_list.php,3
+views/asset_item_form.php,assets,page,views/assets/asset_item_form.php,3
+views/asset_list.php,assets,page,views/assets/asset_list.php,3
+views/asset_maintenance_action.php,assets,mutation handler,controllers/assets/asset_maintenance_action.php,4; confirm HTTP method and form handling
+views/asset_maintenance_list.php,assets,page,views/assets/asset_maintenance_list.php,3
+views/asset_movement_list.php,assets,page,views/assets/asset_movement_list.php,3
+views/asset_reports.php,assets,page,views/assets/asset_reports.php,3
+views/asset_request_action.php,assets,mutation handler,controllers/assets/asset_request_action.php,4; confirm HTTP method and form handling
+views/asset_request_form.php,assets,page,views/assets/asset_request_form.php,3
+views/asset_request_list.php,assets,page,views/assets/asset_request_list.php,3
+views/asset_request_review.php,assets,page,views/assets/asset_request_review.php,3
+views/asset_transfer.php,assets,page,views/assets/asset_transfer.php,3
+views/asset_view.php,assets,page,views/assets/asset_view.php,3
+views/attendance_form.php,attendance,page,views/attendance/attendance_form.php,3
+views/attendance_history.php,attendance,page,views/attendance/attendance_history.php,3
+views/attendance_list.php,attendance,page,views/attendance/attendance_list.php,3
+views/attendance_mark.php,attendance,page,views/attendance/attendance_mark.php,3
+views/attendance_mark_ajax.php,attendance,page,views/attendance/attendance_mark_ajax.php,3
+views/attendance_view.php,attendance,page,views/attendance/attendance_view.php,3
+views/audit_form.php,administration,page,views/administration/audit_form.php,3
+views/audit_list.php,administration,page,views/administration/audit_list.php,3
+views/bible_class_book.php,bible_classes,page,views/bible_classes/bible_class_book.php,3
+views/bible_class_book_export.php,bible_classes,export response,controllers/bible_classes/exports/bible_class_book_export.php,4
+views/bible_class_member_removals.php,bible_classes,page,views/bible_classes/bible_class_member_removals.php,3
+views/bibleclass_assign_leader.php,bible_classes,page,views/bible_classes/bibleclass_assign_leader.php,3
+views/bibleclass_delete.php,bible_classes,mutation handler,controllers/bible_classes/bibleclass_delete.php,4; confirm HTTP method and form handling
+views/bibleclass_edit.php,bible_classes,page,views/bible_classes/bibleclass_edit.php,3
+views/bibleclass_export.php,bible_classes,export response,controllers/bible_classes/exports/bibleclass_export.php,4
+views/bibleclass_form.php,bible_classes,page,views/bible_classes/bibleclass_form.php,3
+views/bibleclass_list.php,bible_classes,page,views/bible_classes/bibleclass_list.php,3
+views/bibleclass_remove_leader.php,bible_classes,page,views/bible_classes/bibleclass_remove_leader.php,3
+views/bibleclass_upload.php,bible_classes,page,views/bible_classes/bibleclass_upload.php,3
+views/birthday_directory.php,members,page,views/members/birthday_directory.php,3
+views/birthday_sms_manager.php,communication,page,views/communication/birthday_sms_manager.php,3
+views/bulk_paystack_email_prompt.php,payments,page,views/payments/bulk_paystack_email_prompt.php,3
+views/change_user_password.php,account,page,views/account/change_user_password.php,3
+views/cheque_payment_verification.php,payments,page,views/payments/cheque_payment_verification.php,3
+views/church_communications.php,communication,page,views/communication/church_communications.php,3
+views/church_delete.php,churches,mutation handler,controllers/churches/church_delete.php,4; confirm HTTP method and form handling
+views/church_edit.php,churches,page,views/churches/church_edit.php,3
+views/church_form.php,churches,page,views/churches/church_form.php,3
+views/church_list.php,churches,page,views/churches/church_list.php,3
+views/church_statistical_events.php,churches,page,views/churches/church_statistical_events.php,3
+views/church_view.php,churches,page,views/churches/church_view.php,3
+views/class_leader_dashboard.php,dashboards,page,views/dashboards/class_leader_dashboard.php,3
+views/classgroup_delete.php,bible_classes,mutation handler,controllers/bible_classes/classgroup_delete.php,4; confirm HTTP method and form handling
+views/classgroup_edit.php,bible_classes,page,views/bible_classes/classgroup_edit.php,3
+views/classgroup_form.php,bible_classes,page,views/bible_classes/classgroup_form.php,3
+views/classgroup_list.php,bible_classes,page,views/bible_classes/classgroup_list.php,3
+views/communication_attachment.php,communication,authorized file/image response,controllers/communication/communication_attachment.php,4; preserve response bytes and URL
+views/communication_counts.php,communication,AJAX/API endpoint,api/communication/communication_counts.php,4
+views/communication_feedback.php,communication,page,views/communication/communication_feedback.php,3
+views/complete_registration.php,registration,page,views/registration/complete_registration.php,3
+views/complete_registration_admin.php,registration,page,views/registration/complete_registration_admin.php,3
+views/convert_visitor.php,visitors,page,views/visitors/convert_visitor.php,3
+views/deleted_members_list.php,members,page,views/members/deleted_members_list.php,3
+views/errors/403.php,shared,error template,views/errors/403.php,retain
+views/event_board.php,events,page,views/events/event_board.php,3
+views/event_form.php,events,page,views/events/event_form.php,3
+views/event_list.php,events,page,views/events/event_list.php,3
+views/event_poster.php,events,authorized file/image response,controllers/events/event_poster.php,4; preserve response bytes and URL
+views/event_register.php,events,page,views/events/event_register.php,3
+views/event_registration_list.php,events,page,views/events/event_registration_list.php,3
+views/event_registration_view.php,events,page,views/events/event_registration_view.php,3
+views/eventregistration_form.php,events,page,views/events/eventregistration_form.php,3
+views/eventregistration_list.php,events,page,views/events/eventregistration_list.php,3
+views/eventtype_delete.php,events,mutation handler,controllers/events/eventtype_delete.php,4; confirm HTTP method and form handling
+views/eventtype_form.php,events,page,views/events/eventtype_form.php,3
+views/eventtype_list.php,events,page,views/events/eventtype_list.php,3
+views/export_activity_logs.php,administration,export response,controllers/administration/exports/export_activity_logs.php,4
+views/export_audit_logs.php,administration,export response,controllers/administration/exports/export_audit_logs.php,4
+views/export_payment_history.php,payments,export response,controllers/payments/exports/export_payment_history.php,4
+views/export_sms_logs.php,communication,export response,controllers/communication/exports/export_sms_logs.php,4
+views/external_transfer_form.php,transfers,page,views/transfers/external_transfer_form.php,3
+views/feedback_form.php,communication,page,views/communication/feedback_form.php,3
+views/feedback_list.php,communication,page,views/communication/feedback_list.php,3
+views/get_class_members.php,bible_classes,AJAX/API endpoint,api/bible_classes/get_class_members.php,4
+views/get_member_class_and_classes.php,members,AJAX/API endpoint,api/members/get_member_class_and_classes.php,4
+views/get_next_crn.php,members,AJAX/API endpoint,api/members/get_next_crn.php,4
+views/get_next_srn.php,sunday_school,AJAX/API endpoint,api/sunday_school/get_next_srn.php,4
+views/health_form.php,health,page,views/health/health_form.php,3
+views/health_form_prefill.php,health,partial,views/health/partials/health_form_prefill.php,2
+views/health_list.php,health,page,views/health/health_list.php,3
+views/health_records.php,health,page,views/health/health_records.php,3
+views/hubtel_callback.php,payments,provider callback/return,views/hubtel_callback.php,5; retain public provider URL
+views/hubtel_callback_v2.php,payments,provider callback/return,views/hubtel_callback_v2.php,5; retain public provider URL
+views/hubtel_status_archive.php,payments,page,views/payments/hubtel_status_archive.php,3
+views/hubtel_status_check.php,payments,mutation handler,controllers/payments/hubtel_status_check.php,4; confirm HTTP method and form handling
+views/identity_governance.php,administration,page,views/administration/identity_governance.php,3
+views/index.html,shared,directory guard,views/index.html,retain
+views/leader_export_report.php,reports,export response,controllers/reports/exports/leader_export_report.php,4
+views/leader_member_payments.php,payments,page,views/payments/leader_member_payments.php,3
+views/leader_member_profile.php,members,page,views/members/leader_member_profile.php,3
+views/make_payment.php,payments,page,views/payments/make_payment.php,3
+views/member_activate.php,members,mutation handler,controllers/members/member_activate.php,4; confirm HTTP method and form handling
+views/member_class.php,members,page,views/members/member_class.php,3
+views/member_communications.php,communication,page,views/communication/member_communications.php,3
+views/member_dashboard.php,members,page,views/members/member_dashboard.php,3
+views/member_deactivate.php,members,mutation handler,controllers/members/member_deactivate.php,4; confirm HTTP method and form handling
+views/member_delete.php,members,mutation handler,controllers/members/member_delete.php,4; confirm HTTP method and form handling
+views/member_edit.php,members,page,views/members/member_edit.php,3
+views/member_events.php,events,page,views/events/member_events.php,3
+views/member_form.php,members,page,views/members/member_form.php,3
+views/member_harvest_records.php,payments,page,views/payments/member_harvest_records.php,3
+views/member_health_records.php,health,page,views/health/member_health_records.php,3
+views/member_join_organization.php,organizations,page,views/organizations/member_join_organization.php,3
+views/member_list.php,members,page,views/members/member_list.php,3
+views/member_organizations.php,organizations,page,views/organizations/member_organizations.php,3
+views/member_payment_return.php,payments,provider callback/return,views/member_payment_return.php,5; retain public provider URL
+views/member_profile.php,members,page,views/members/member_profile.php,3
+views/member_profile_change_requests.php,members,page,views/members/member_profile_change_requests.php,3
+views/member_profile_edit.php,members,page,views/members/member_profile_edit.php,3
+views/member_registered_events.php,events,page,views/events/member_registered_events.php,3
+views/member_service_roles.php,members,page,views/members/member_service_roles.php,3
+views/member_upload.php,members,page,views/members/member_upload.php,3
+views/member_upload_enhanced.php,members,page,views/members/member_upload_enhanced.php,3
+views/member_view.php,members,page,views/members/member_view.php,3
+views/memberfeedback_form.php,communication,page,views/communication/memberfeedback_form.php,3
+views/memberfeedback_list.php,communication,page,views/communication/memberfeedback_list.php,3
+views/memberfeedback_my.php,communication,page,views/communication/memberfeedback_my.php,3
+views/memberfeedback_thread.php,communication,page,views/communication/memberfeedback_thread.php,3
+views/memberorganization_form.php,organizations,page,views/organizations/memberorganization_form.php,3
+views/memberorganization_list.php,organizations,page,views/organizations/memberorganization_list.php,3
+views/membership_status_management.php,members,page,views/members/membership_status_management.php,3
+views/menu_management.php,administration,page,views/administration/menu_management.php,3
+views/menu_management_fixed.php,administration,compatibility entry point,views/menu_management_fixed.php,retain until access logs prove unused
+views/messages.php,communication,page,views/communication/messages.php,3
+views/my_bible_class_attendance.php,bible_classes,page,views/bible_classes/my_bible_class_attendance.php,3
+views/my_bible_class_leader.php,bible_classes,page,views/bible_classes/my_bible_class_leader.php,3
+views/my_organization_attendance.php,organizations,page,views/organizations/my_organization_attendance.php,3
+views/my_organization_leader.php,organizations,page,views/organizations/my_organization_leader.php,3
+views/notification_detail.php,communication,page,views/communication/notification_detail.php,3
+views/org_leader_dashboard.php,dashboards,page,views/dashboards/org_leader_dashboard.php,3
+views/organization_assign_leader.php,organizations,page,views/organizations/organization_assign_leader.php,3
+views/organization_assign_leader_modal.php,organizations,partial,views/organizations/partials/organization_assign_leader_modal.php,2
+views/organization_delete.php,organizations,mutation handler,controllers/organizations/organization_delete.php,4; confirm HTTP method and form handling
+views/organization_edit.php,organizations,page,views/organizations/organization_edit.php,3
+views/organization_form.php,organizations,page,views/organizations/organization_form.php,3
+views/organization_groups.php,organizations,page,views/organizations/organization_groups.php,3
+views/organization_list.php,organizations,page,views/organizations/organization_list.php,3
+views/organization_membership_approvals.php,organizations,page,views/organizations/organization_membership_approvals.php,3
+views/organization_remove_leader.php,organizations,page,views/organizations/organization_remove_leader.php,3
+views/organization_upload.php,organizations,page,views/organizations/organization_upload.php,3
+views/partials/directory_person_filters.php,members,partial,views/members/partials/directory_person_filters.php,2
+views/partials/event_calendar.php,events,partial,views/events/partials/event_calendar.php,2
+views/partials/health_blood_pressure_fields.php,health,partial,views/health/partials/health_blood_pressure_fields.php,2
+views/partials/health_bp_graph.php,health,partial,views/health/partials/health_bp_graph.php,2
+views/partials/health_export.php,health,partial,views/health/partials/health_export.php,2
+views/partials/health_print.php,health,partial,views/health/partials/health_print.php,2
+views/partials/member_extended_display.php,members,partial,views/members/partials/member_extended_display.php,2
+views/partials/member_extended_fields.php,members,partial,views/members/partials/member_extended_fields.php,2
+views/partials/upcoming_events_calendar.php,events,partial,views/events/partials/upcoming_events_calendar.php,2
+views/payment_bulk.php,payments,page,views/payments/payment_bulk.php,3
+views/payment_bulk_member_multi.css,payments,client asset,assets/css/payments/payment_bulk_member_multi.css,2
+views/payment_bulk_member_multi.js,payments,client asset,assets/js/payments/payment_bulk_member_multi.js,2
+views/payment_bulk_multi.js,payments,client asset,assets/js/payments/payment_bulk_multi.js,2
+views/payment_bulk_upload.php,payments,page,views/payments/payment_bulk_upload.php,3
+views/payment_delete.php,payments,mutation handler,controllers/payments/payment_delete.php,4; confirm HTTP method and form handling
+views/payment_edit.php,payments,page,views/payments/payment_edit.php,3
+views/payment_export.php,payments,export response,controllers/payments/exports/payment_export.php,4
+views/payment_form.php,payments,page,views/payments/payment_form.php,3
+views/payment_form_multi.js,payments,client asset,assets/js/payments/payment_form_multi.js,2
+views/payment_gateway_integrity.php,payments,page,views/payments/payment_gateway_integrity.php,3
+views/payment_history.php,payments,page,views/payments/payment_history.php,3
+views/payment_list.php,payments,page,views/payments/payment_list.php,3
+views/payment_reversal_log.php,payments,page,views/payments/payment_reversal_log.php,3
+views/payment_reverse.php,payments,mutation handler,controllers/payments/payment_reverse.php,4; confirm HTTP method and form handling
+views/payment_view.php,payments,page,views/payments/payment_view.php,3
+views/payments_statistics.php,payments,page,views/payments/payments_statistics.php,3
+views/paymenttype_add.php,payments,page,views/payments/paymenttype_add.php,3
+views/paymenttype_delete.php,payments,mutation handler,controllers/payments/paymenttype_delete.php,4; confirm HTTP method and form handling
+views/paymenttype_edit.php,payments,page,views/payments/paymenttype_edit.php,3
+views/paymenttype_form.php,payments,page,views/payments/paymenttype_form.php,3
+views/paymenttype_list.php,payments,page,views/payments/paymenttype_list.php,3
+views/paymenttype_search.php,payments,page,views/payments/paymenttype_search.php,3
+views/paymenttype_toggle.php,payments,mutation handler,controllers/payments/paymenttype_toggle.php,4; confirm HTTP method and form handling
+views/paystack_callback.php,payments,provider callback/return,views/paystack_callback.php,5; retain public provider URL
+views/pending_member_list.php,members,page,views/members/pending_member_list.php,3
+views/pending_members_list.php,members,page,views/members/pending_members_list.php,3
+views/permanently_delete_member.php,members,mutation handler,controllers/members/permanently_delete_member.php,4; confirm HTTP method and form handling
+views/permission_categories_api.php,administration,AJAX/API endpoint,api/administration/permission_categories_api.php,4
+views/permission_form.php,administration,page,views/administration/permission_form.php,3
+views/permission_list.php,administration,page,views/administration/permission_list.php,3
+views/profile.php,account,page,views/account/profile.php,3
+views/profile_edit.php,account,page,views/account/profile_edit.php,3
+views/rbac_dashboard.php,dashboards,page,views/dashboards/rbac_dashboard.php,3
+views/register_member.php,registration,page,views/registration/register_member.php,3
+views/registration_duplicate_reviews.php,registration,page,views/registration/registration_duplicate_reviews.php,3
+views/registration_profile.php,registration,page,views/registration/registration_profile.php,3
+views/reports/.gitkeep,reports,directory placeholder,views/reports/.gitkeep,retain
+views/reports/_membership_report_organizations_dropdown.php,reports,partial,views/reports/partials/_membership_report_organizations_dropdown.php,2
+views/reports/_membership_report_roles_dropdown.php,reports,partial,views/reports/partials/_membership_report_roles_dropdown.php,2
+views/reports/attendance_report.php,reports,page,views/reports/attendance_report.php,3
+views/reports/attendance_report_export.php,reports,export response,controllers/reports/exports/attendance_report_export.php,4
+views/reports/audit_report.php,reports,page,views/reports/audit_report.php,3
+views/reports/audit_report_export.php,reports,export response,controllers/reports/exports/audit_report_export.php,4
+views/reports/details/.gitkeep,reports,directory placeholder,views/reports/details/.gitkeep,retain
+views/reports/details/_health_dimension_report.php,reports,partial,views/reports/partials/_health_dimension_report.php,2
+views/reports/details/accumulated_payment_type_report.php,reports,page,views/reports/details\accumulated_payment_type_report.php,3
+views/reports/details/age_bracket_payment_report.php,reports,page,views/reports/details\age_bracket_payment_report.php,3
+views/reports/details/age_bracket_report.php,reports,page,views/reports/details\age_bracket_report.php,3
+views/reports/details/ajax_member_payment_transactions.php,reports,AJAX/API endpoint,api/reports/ajax_member_payment_transactions.php,4
+views/reports/details/ajax_user_transactions.php,reports,AJAX/API endpoint,api/reports/ajax_user_transactions.php,4
+views/reports/details/baptism_report.php,reports,page,views/reports/details\baptism_report.php,3
+views/reports/details/bibleclass_members_report.php,reports,page,views/reports/details\bibleclass_members_report.php,3
+views/reports/details/bibleclass_payment_report.php,reports,page,views/reports/details\bibleclass_payment_report.php,3
+views/reports/details/class_health_report.php,reports,page,views/reports/details\class_health_report.php,3
+views/reports/details/confirmation_report.php,reports,page,views/reports/details\confirmation_report.php,3
+views/reports/details/date_of_birth_report.php,reports,page,views/reports/details\date_of_birth_report.php,3
+views/reports/details/day_born_payment_report.php,reports,page,views/reports/details\day_born_payment_report.php,3
+views/reports/details/employment_status_report.php,reports,page,views/reports/details\employment_status_report.php,3
+views/reports/details/gender_report.php,reports,page,views/reports/details\gender_report.php,3
+views/reports/details/health_type_report.php,reports,page,views/reports/details\health_type_report.php,3
+views/reports/details/individual_health_report.php,reports,page,views/reports/details\individual_health_report.php,3
+views/reports/details/individual_payment_report.php,reports,page,views/reports/details\individual_payment_report.php,3
+views/reports/details/marital_status_report.php,reports,page,views/reports/details\marital_status_report.php,3
+views/reports/details/membership_status_report.php,reports,page,views/reports/details\membership_status_report.php,3
+views/reports/details/organisation_payment_report.php,reports,page,views/reports/details\organisation_payment_report.php,3
+views/reports/details/organisational_health_report.php,reports,page,views/reports/details\organisational_health_report.php,3
+views/reports/details/organisational_member_report.php,reports,page,views/reports/details\organisational_member_report.php,3
+views/reports/details/payment_made_report.php,reports,page,views/reports/details\payment_made_report.php,3
+views/reports/details/payment_mode_vs_payment_type_report.php,reports,page,views/reports/details\payment_mode_vs_payment_type_report.php,3
+views/reports/details/payments_by_user_report.php,reports,page,views/reports/details\payments_by_user_report.php,3
+views/reports/details/profession_report.php,reports,page,views/reports/details\profession_report.php,3
+views/reports/details/registered_by_date_report.php,reports,page,views/reports/details\registered_by_date_report.php,3
+views/reports/details/role_of_service_report.php,reports,page,views/reports/details\role_of_service_report.php,3
+views/reports/details/role_of_service_report_export.php,reports,export response,controllers/reports/exports/role_of_service_report_export.php,4
+views/reports/details/zero_payment_type_report.php,reports,page,views/reports/details\zero_payment_type_report.php,3
+views/reports/event_report.php,reports,page,views/reports/event_report.php,3
+views/reports/export_payment_by_church.php,reports,export response,controllers/reports/exports/export_payment_by_church.php,4
+views/reports/export_payment_by_month.php,reports,export response,controllers/reports/exports/export_payment_by_month.php,4
+views/reports/export_payment_by_period.php,reports,export response,controllers/reports/exports/export_payment_by_period.php,4
+views/reports/export_payment_by_type.php,reports,export response,controllers/reports/exports/export_payment_by_type.php,4
+views/reports/feedback_report.php,reports,page,views/reports/feedback_report.php,3
+views/reports/feedback_report_export.php,reports,export response,controllers/reports/exports/feedback_report_export.php,4
+views/reports/health_report.php,reports,page,views/reports/health_report.php,3
+views/reports/membership_report.php,reports,page,views/reports/membership_report.php,3
+views/reports/payment_report.php,reports,page,views/reports/payment_report.php,3
+views/reports/payment_total_today.php,reports,page,views/reports/payment_total_today.php,3
+views/reports/payment_types_today.php,reports,page,views/reports/payment_types_today.php,3
+views/reports/sms_report.php,reports,page,views/reports/sms_report.php,3
+views/reports/visitor_report.php,reports,page,views/reports/visitor_report.php,3
+views/reports.php,reports,page,views/reports/reports.php,3
+views/resend_sms.php,communication,AJAX/API endpoint,api/communication/resend_sms.php,4
+views/respond_member_feedback.php,communication,page,views/communication/respond_member_feedback.php,3
+views/restore_deleted_member.php,members,mutation handler,controllers/members/restore_deleted_member.php,4; confirm HTTP method and form handling
+views/role_api.php,administration,compatibility entry point,views/role_api.php,retain until access logs prove unused
+views/role_form.php,administration,page,views/administration/role_form.php,3
+views/role_list.php,administration,page,views/administration/role_list.php,3
+views/role_permission_api.php,administration,compatibility entry point,views/role_permission_api.php,retain until access logs prove unused
+views/roles_of_serving_access.php,administration,page,views/administration/roles_of_serving_access.php,3
+views/roles_of_serving_delete.php,administration,mutation handler,controllers/administration/roles_of_serving_delete.php,4; confirm HTTP method and form handling
+views/roles_of_serving_form.php,administration,page,views/administration/roles_of_serving_form.php,3
+views/roles_of_serving_list.php,administration,page,views/administration/roles_of_serving_list.php,3
+views/roles_of_serving_repair_review.php,administration,page,views/administration/roles_of_serving_repair_review.php,3
+views/sample_bibleclass_upload.csv,bible_classes,import template,templates/imports/sample_bibleclass_upload.csv,2
+views/sample_member_upload.csv,members,import template,templates/imports/sample_member_upload.csv,2
+views/sample_member_upload_auto_create.csv,members,import template,templates/imports/sample_member_upload_auto_create.csv,2
+views/sample_member_upload_enhanced.csv,members,import template,templates/imports/sample_member_upload_enhanced.csv,2
+views/sample_member_upload_legacy.csv,members,import template,templates/imports/sample_member_upload_legacy.csv,2
+views/sample_organization_upload.csv,organizations,import template,templates/imports/sample_organization_upload.csv,2
+views/send_bulk_sms.php,communication,mutation handler,controllers/communication/send_bulk_sms.php,4; confirm HTTP method and form handling
+views/send_member_message.php,communication,mutation handler,controllers/communication/send_member_message.php,4; confirm HTTP method and form handling
+views/send_message_modal.php,communication,partial,views/communication/partials/send_message_modal.php,2
+views/setup_menu_management.php,administration,compatibility entry point,views/setup_menu_management.php,retain until access logs prove unused
+views/sms_bulk.php,communication,page,views/communication/sms_bulk.php,3
+views/sms_bulk_custom.css,communication,client asset,assets/css/communication/sms_bulk_custom.css,2
+views/sms_bulk_select2.js,communication,client asset,assets/js/communication/sms_bulk_select2.js,2
+views/sms_log.php,communication,page,views/communication/sms_log.php,3
+views/sms_logs.php,communication,page,views/communication/sms_logs.php,3
+views/sms_queue_debug.log,communication,page,views/communication/sms_queue_debug.log,3
+views/sms_settings.php,communication,page,views/communication/sms_settings.php,3
+views/sms_templates.php,communication,page,views/communication/sms_templates.php,3
+views/status_modals.php,members,partial,views/members/partials/status_modals.php,2
+views/status_scripts.php,members,partial,views/members/partials/status_scripts.php,2
+views/sundayschool_delete.php,sunday_school,mutation handler,controllers/sunday_school/sundayschool_delete.php,4; confirm HTTP method and form handling
+views/sundayschool_export.php,sunday_school,export response,controllers/sunday_school/exports/sundayschool_export.php,4
+views/sundayschool_form.php,sunday_school,page,views/sunday_school/sundayschool_form.php,3
+views/sundayschool_list.php,sunday_school,page,views/sunday_school/sundayschool_list.php,3
+views/sundayschool_reports.php,sunday_school,page,views/sunday_school/sundayschool_reports.php,3
+views/sundayschool_transfer.php,sunday_school,page,views/sunday_school/sundayschool_transfer.php,3
+views/sundayschool_view.php,sunday_school,page,views/sunday_school/sundayschool_view.php,3
+views/transfer_form.php,transfers,page,views/transfers/transfer_form.php,3
+views/transfer_list.php,transfers,page,views/transfers/transfer_list.php,3
+views/unmatched_payments_list.php,payments,page,views/payments/unmatched_payments_list.php,3
+views/user_activate.php,administration,mutation handler,controllers/administration/user_activate.php,4; confirm HTTP method and form handling
+views/user_dashboard.php,dashboards,page,views/dashboards/user_dashboard.php,3
+views/user_deactivate.php,administration,mutation handler,controllers/administration/user_deactivate.php,4; confirm HTTP method and form handling
+views/user_delete.php,administration,mutation handler,controllers/administration/user_delete.php,4; confirm HTTP method and form handling
+views/user_form.php,administration,page,views/administration/user_form.php,3
+views/user_list.php,administration,page,views/administration/user_list.php,3
+views/useraudit_form.php,administration,page,views/administration/useraudit_form.php,3
+views/useraudit_list.php,administration,page,views/administration/useraudit_list.php,3
+views/visitor_delete.php,visitors,mutation handler,controllers/visitors/visitor_delete.php,4; confirm HTTP method and form handling
+views/visitor_follow_up.php,visitors,page,views/visitors/visitor_follow_up.php,3
+views/visitor_form.php,visitors,page,views/visitors/visitor_form.php,3
+views/visitor_list.php,visitors,page,views/visitors/visitor_list.php,3
+views/visitor_send_sms.php,visitors,page,views/visitors/visitor_send_sms.php,3
+views/visitor_sms_modal.php,visitors,partial,views/visitors/partials/visitor_sms_modal.php,2

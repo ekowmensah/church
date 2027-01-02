@@ -1,0 +1,494 @@
+path,was_tracked,bytes,sha256,reason
+AdminLTE/.github/CONTRIBUTING.md,true,2156,836510704a0a4983262c22a449675f6c0c31133e912804baa699c244a6e510e7,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/.github/ISSUE_TEMPLATE/bug-report-for-adminlte-v3.1-x.md,true,776,d61b95482925cc917903536fe736face90435770823cd1568c6265be08007f44,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/.github/ISSUE_TEMPLATE/feature-request-for-adminlte-v4-x.md,true,649,4c48ea9a590ad2aae16048adad5010ad2d05099e69f9171701687bd27b20bcda,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/.github/codeql/codeql-config.yml,true,75,8ac2f301195ab5553b8ddd2ce0480e0bab428e620afec3fdb87bd4c8289df36e,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/.github/dependabot.yml,true,893,3427f3447e808adfabfcf20e1d9c22126af21c0e9f40bc1f168bca738bdd8309,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/.github/workflows/ci.yml,true,1543,78e0d62b725339886814196ef2bb15f7aae0bb558cf6cdf4bfc97343b334cf36,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/.github/workflows/codeql.yml,true,776,12e9b594316da855384a2763a9bd1c0e301e6a87c7338c9ecd6a546661d9fe98,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/.github/workflows/docs.yml,true,1333,c5bfe4b3a1521a8e3e75386641511a4d346c6da30b6b9aa3a5a4eb1032e99b5e,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/.github/workflows/lint.yml,true,923,50a36b7b21064c2c79c4c43d3e32e19b563324d9397310290fe4a7e279000257,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/CODE_OF_CONDUCT.md,true,3173,3f8e58e48d2312b4f65b2ff5bcf1ffc96c50298fe49a7f8685de700fa153cbf0,Placeholder or superseded project/staging/status document
+AdminLTE/iframe-dark.html,true,31161,47ae4d9cf00dbceb608048241c6e005640b7c70cf5f3845c9a3ebf0ddb0c6c77,"Third-party template demo entry point, unused by application"
+AdminLTE/iframe.html,true,31521,25fa250b0e49b27207f3fa88eb007b83f6655dff0840454bc0dc71df8895f174,"Third-party template demo entry point, unused by application"
+AdminLTE/index.html,true,61756,c131d6e4ea1c903287681c96bece35896e6e43316acb278aeb3064f49806fd4a,"Third-party template demo entry point, unused by application"
+AdminLTE/index2.html,true,72974,511fc700229000d00e92791cb6e37c1b78df658f4770a7186fca0b7f12c6d5c5,"Third-party template demo entry point, unused by application"
+AdminLTE/index3.html,true,43689,0a03e08e9f12fa15a779b89235c42cf9e780328fe5c8a57e5f985bc9bec8fda3,"Third-party template demo entry point, unused by application"
+AdminLTE/pages/UI/buttons.html,true,108478,7e8cdb0a561b3625a22dab7ac164e65f3c8d4d4463b4c93924f02f4e9dbc4937,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/UI/general.html,true,80633,7071f7ad14e292eff2db73ec1ffa9e415176bdad9f6afe70a146a41ecb0d2b41,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/UI/icons.html,true,34047,0d033e1cdc8bf88679e87806c690bd748dda925a137982544a78ff1caeb966e7,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/UI/modals.html,true,56853,acb18b0424d535377a803914dcc2c8c2ff9c1198a288f0b4ca91edc9b34fd68f,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/UI/navbar.html,true,128684,c1c01f407a6e4bd12a0daad73e25bdc66324d963de02c9f7494c07fdfde3eea2,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/UI/ribbons.html,true,40298,51f43802909309244d736bafeed30d7eb5d64c921213dc3ffde8808328c3dce9,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/UI/sliders.html,true,42697,503105b18006d6e2a79d065cd553dc321126cfc26eb9bacadafa1cdd123a0783,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/UI/timeline.html,true,38193,e57094db7c9eb2c72009ba8c466c86ed75030f2c7bfd04e381ad907216b15cc7,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/calendar.html,true,42050,d86cd76c19311a96bd7e901bb99f247b26c783ef60ed7c7be4d0a6914e7f6c2d,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/charts/chartjs.html,true,44237,05cb3a684462ddce816d35a9f6e93bb46c6dbf635a981a1bdd12ef0de9049faf,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/charts/flot.html,true,44888,a40e20ed4c493e37862802367d23a7832772a9dd78b278873122ae19f4a688d4,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/charts/inline.html,true,45802,190fc9f17dfe0f9108c5f280c373b48f8bcce32f7aa87d6bebdb65cea25408b6,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/charts/uplot.html,true,36940,94b644a00452ecaa94c8e0e800592c5ff3f292f7df6032da12a4181a4b1ff4b9,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/404.html,true,34330,e45132d8355b04337368b8bab6d0c83eded4438c518f163312eff752e3e2a93f,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/500.html,true,34282,e3fc16156ed425aea854e0b4f1de909f2f9904db607add538ac37ef5deae200b,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/blank.html,true,34174,d8d467671584195c1935ad2f871476e430d2994a62e926fe23dda7e37200a306,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/contact-us.html,true,34769,159a6cf38e845497d54a7625c4f239f87da40a9ed5fb3d86d412ee11d32552c7,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/contacts.html,true,49512,1cfc83b572fb0a6312065f07e395c4e01d4baf21c21024af17d43839cadc3c78,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/e-commerce.html,true,43182,5e93d1acafb721b24ce05f41298cd3d86f06d9d54ca6b8fabf6adffcbfa053e4,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/faq.html,true,40457,dff91d93942df5d046cf3a16d3aeb00bb294ac5aed89e74ec16bc3c68afb3c1f,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/forgot-password-v2.html,true,2038,68317bd9e966ac335972123a1650292a45d3a23c5ece35de5e2745833a1097e4,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/forgot-password.html,true,2135,65032847b39d3438277fbe2d8197cc6948dd1f4f0110081c7f0977bcd5a61f0e,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/invoice-print.html,true,4755,70406cdb79fa4f6e6fefb22c9c9071a4f52ca77ef3caee97a4633c882f278832,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/invoice.html,true,39871,16818272dacd736d41419034a6bbe17318ac539aa060652797596bccf6ee4e13,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/language-menu.html,true,34821,33f2ec3f8417b1d7bc050da59ca0ed78fbb53f6e5fb45b4833dcf44c6f0dd159,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/legacy-user-menu.html,true,35381,740ec20723680447e00904b69e44219ed5df5563b11978aaba8f12e0b43f71e3,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/lockscreen.html,true,2138,8471fb52a5b70626273a4d2a49694d1b6d98f8106ec5ee6863bb09889c609522,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/login-v2.html,true,3104,4157d0582bfbf1a4d1eb568d1b93e5a6361500ddaf8b47b62bd77c2f43d76bdd,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/login.html,true,3064,f86f1b51668786414c23c80b4ebbd70171965055fed13dbbec7c515fc4ab8305,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/pace.html,true,34563,5702f6d361a1075a064b80bc17ef59d4eea340222f273c76406f1d0af0315888,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/profile.html,true,50443,717a9350855a15784e273776a545f6a58fbf51dd2a4b4f8b825c7be5a91fc086,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/project-add.html,true,36695,5b055510a73efa15336c0968f6e43781c57be89f80ff2cbd0baf78257c803f61,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/project-detail.html,true,40481,879cebea14231ab16702def8d0fe18b4d25290a88e0b4de3860148bb8228571c,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/project-edit.html,true,40182,bfd1e4c6d9f04d80278733090faba43debc878d91c0861d4dbae03dfc907960e,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/projects.html,true,58599,ce6c83e07655ccffdb568701071fcb5c7b20457e18fefde1f436f1c50759ddaa,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/recover-password-v2.html,true,2344,21ea24c3ccd704d289cad81ab66a424446027ab1bc2683b5a256dafae501a9d3,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/recover-password.html,true,2324,e41aacd0a3bca68e3152679157396c1fe85d7c3132e588c7c906703ef5a6ee4b,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/register-v2.html,true,3595,9c32e4c3563cf62b3b4b32c116bdad30bbd88ebf35da47ee1ebcaec9a2cf7866,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/examples/register.html,true,3579,b4c7e8b02ced82fad07fe3657257a6c3eb90c17161bdd2998f1063a8cf533dd6,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/forms/advanced.html,true,74606,3ed5a7571de9bc8797b4a18f4a681a7f3b6fb7faccbe3cd10222b3b465af8b69,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/forms/editors.html,true,36304,c726b80129b934f35a94a31f2b23fd11d6e23ff4744f3bbed73be08565e6daff,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/forms/general.html,true,63833,311a923d30263ccc7e9772d91ac62df5f1ada007b69e3a3a4e94fed562da5036,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/forms/validation.html,true,36685,240dfc4b6200c62e4c46905ab24b147bfe201812e39f657cdb85da8ec297a9d1,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/gallery.html,true,45756,ff4224202e74593fbb3ebbb031b542422c7de35adcc56cd15b3f781ef54255c3,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/kanban.html,true,40606,1ee337f3be5f2a7eaa74f018337f550ae7723de61b4f57da64f668fcf1a22fdc,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/layout/boxed.html,true,34537,5225fdfdccf44948c34537d2ce9cb66268638a939dbaa91e98c9708238af9881,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/layout/collapsed-sidebar.html,true,34566,db08a2662deb18f9c85a43c27128d43242f5aa645e8189204e1c05ad42c98683,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/layout/fixed-footer.html,true,34565,a39536d8b1bdb97125a48d612297ba2545dcf165a307209c56bb0fc1ea388769,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/layout/fixed-sidebar-custom.html,true,35036,cc0a2dfd593576cac9669e0069e8d0fe95863565b4834d78f4b43378179d170b,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/layout/fixed-sidebar.html,true,34781,45b447fa74d9e5ea731773918832f20cf03cb8ee90afec122909144556c31cc7,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/layout/fixed-topnav.html,true,34577,246fc054d8d2a4714ec1b66709c1ee46fdd9a4bde01771aa0899e2f6751a214a,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/layout/top-nav-sidebar.html,true,38294,770fd373476e5143ee1cb15eea33c551e11037a9d643b3c171f4337176ae1422,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/layout/top-nav.html,true,12816,25af7a9ed6ba6bb47b89f9624f0ce6bbc6dc3e8b237919760ea480bd5805ea01,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/mailbox/compose.html,true,40499,a6bfa507192be6c575d6802c1431cdcf4c60daeba7ad09e96fe1bc19c6e6f6ad,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/mailbox/mailbox.html,true,53717,386d241297bf71a17da3c7ecd21595d90d2da76c91ddc09a8d15e19e73ea5ad2,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/mailbox/read-mail.html,true,44929,643319845d509c3b6c175dc751ff96a4e555d27ea3c29792af2d0a1643dea02f,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/search/enhanced-results.html,true,38850,a43de213f79870f983f8749885a3d9434b633e47f0e69a96be15772364b6f4eb,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/search/enhanced.html,true,35688,eca32d39dee5391210d9e49595ead6a49a81d4faa841750b243320f75e1a5698,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/search/simple-results.html,true,36762,e26d0ded2044eee128c22babe5bdda2d57716b642492139c2c7ab39aab96900a,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/search/simple.html,true,33609,d80abc85d99d0bb2b6ce634042810a486accafd0beaf11eb94f5d710277ec48d,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/tables/data.html,true,64209,21aeb19165dff877586e17143b08656c4e46cd99d7f2060a20f669c4b0b0df58,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/tables/jsgrid.html,true,34549,a21a0c81f9e9411071cb26e2dd2fb97a87d33b269cea2df3f0cfff6b0a5a3bfc,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/tables/simple.html,true,66923,9e774b6b39935574da3f0c1f6fa50af2d725643c1141b4232b35a7f71bbaf447,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/pages/widgets.html,true,129260,ab519a1c9636f52c0965e6bb4b6e724a37136000fde8307050806cc68b10ca02,"Third-party demo pages or upstream CI configuration, unused by application"
+AdminLTE/starter.html,true,13336,84276dbc70e0ad4541e5d02dce1064e6fae3b930b925ff08b7bd39672407ad4a,"Third-party template demo entry point, unused by application"
+Analysis complete for.docx,false,14379,eb18642148563196353eb81eccd3bd0f1bf6f769188df04e18911f25f373eb16,Non-runtime requirements/reference document or Office temporary file; archive original
+BIBLE CLASS BOOK-2.xlsx,false,19367,0072ea7cd0d13f58509c596e9a907c902b86120728ab364f826684b10909ad8f,Non-runtime requirements/reference document or Office temporary file; archive original
+MyFreeman Jhay (1).docx,true,29138,f92c83ae3f1d3f3a99353b7daa43ef08c7a779f39c4b632a9ed7ae939c14c093,Non-runtime requirements/reference document or Office temporary file; archive original
+MyFreeman Major Update.docx,true,33697,a77f4763f076efcc2fa40d95fcb4cd5cefa278d1093738b3e2ae85515f2b4e68,Non-runtime requirements/reference document or Office temporary file; archive original
+MyFreeman Update with Groups.docx,false,126800,2e41b5a525a313cb485718e9ffea00e25da86887dc1880046dc9de78ba1097f2,Non-runtime requirements/reference document or Office temporary file; archive original
+api/rbac/WEEK4_SUMMARY.md,true,12472,841c7428d9aa2b763e7be8f0d6af869f5d6b39863d0cecf7955ca406609dd4e9,Placeholder or superseded project/staging/status document
+api/rbac/simple_test.php,true,332,e8c3028dc47f01713eceb86d4229aed526b4a28165a2d3a1686a92d099898706,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+api/rbac/test.html,true,12032,b1a863c2b33f83bf764d459a9ed6c825029b65e684b0007e01e0ca82499a01db,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+api/test_db.php,true,2486,67b12bd8c486dc96ed63ac2d5b03a0629ebd56a74bfaed11471f0011324dd2a9,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+api/test_hubtel.php,true,1186,7def1692534342d8fc5670f04ed2d16630bb1858ae7ba6c06266e33f391df0c5,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+api/test_hubtel_simple.php,true,1804,b0eb854f272079c8821f3ff620b86120d758d60585f96c4bf8d1b021fd59f104,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+assets/404.html,true,22542,7c4f066b4999a8bbfd6f15636a59a6f2560140abb424de69ca1a3d7fc696f2db,"Third-party template demo entry point, unused by application"
+assets/PRO_UPGRADE.txt,true,826,a77c42c42cce3472b6b7391b9b46446b945692aee0f371e113670dd3632cb3fc,Placeholder or superseded project/staging/status document
+assets/_backup/assets/fonts/LineIcons.eot,true,124704,a26b73bce133944937c8816be327f6a07125e4ea4986f004c62d0c90002706c4,Unreferenced duplicate asset backup tree
+assets/_backup/assets/fonts/LineIcons.svg,true,611601,92991331ed9de6f08130a84aa861485c50a313a95874fac20a479d3348380209,Unreferenced duplicate asset backup tree
+assets/_backup/assets/fonts/LineIcons.ttf,true,124532,27d240ef550ee39843310fc8d2350e9bef5fb117971a6a5f9ffa3ec1204da711,Unreferenced duplicate asset backup tree
+assets/_backup/assets/fonts/LineIcons.woff,true,64732,6d1db654af36ec62244c526be93f53e034cd7b50e828426748ac215281ab56fc,Unreferenced duplicate asset backup tree
+assets/_backup/assets/fonts/LineIcons.woff2,true,51676,22d65627d2483a04af29571b0637043746d2536c84a977860bc3ece769cf3418,Unreferenced duplicate asset backup tree
+assets/_backup/assets/fonts/boxicons.eot,true,273536,2d8213f1036d7c854b793853ecd459c2f033ef97921f49b2df49cdc20d2e1e74,Unreferenced duplicate asset backup tree
+assets/_backup/assets/fonts/boxicons.svg,true,976874,0c6425211ae3092b128062786eaa8cc436ad7fa7df35d02c3e42267c0b9695e0,Unreferenced duplicate asset backup tree
+assets/_backup/assets/fonts/boxicons.ttf,true,273368,c8ae15efc35bf3d0b1d895e095577a095ea97742904c7425c1ed83498e9c1919,Unreferenced duplicate asset backup tree
+assets/_backup/assets/fonts/boxicons.woff,true,273444,658379136fee49534335009f19f8cc50da5ff5f9839d653c6455dfc4f6837574,Unreferenced duplicate asset backup tree
+assets/_backup/assets/fonts/boxicons.woff2,true,93260,43193176ef77030ad34673f96fad80aebc860b2a8b11418e3cc9170688d7ff35,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/01.png,true,7267,6497f8773793e092f2f92277c14b382fb66251e2a6a7e00aad0e65a152459790,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/02.png,true,22269,57dc5c83fb3ec2bc53f2de6d8832e692e7c7d495f0bc39c7c3229c1d0dd1e0a0,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/03.png,true,18096,dbb85b3a7c293aac2fcc7e88a233972ae11ec15e318701d8d827422a4424a055,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/04.png,true,8618,8593ddf29f1159a2aeda0a0e4de911aa1715b3b181c0f21e3ecd9d71904153d1,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/05.png,true,42155,d5f44cef644861c76822b95559b8ccc567fe69bc8c6744e7a16be560a097b548,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/06.png,true,49935,5135395912de7983a0d466252559761a8750ef1fcbd30a3e6a9e7a43a67f3708,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/07.png,true,13588,d396a4d6195d238cc0ac213e67ee64d0d78da8ebbf96764148c56ce169e7cd26,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/08.png,true,51110,c3f20b944317afc73185bf57b5e489f3e688a51d0870ae8edc7d5d6b691ea388,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/09.png,true,15600,dd16b4545f815124b5c66f477e69218abab52ee3bcd44f5490b9bc917179476d,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/10.png,true,13804,0a1384c5295deaba3199ca407d8b8d76f8533c66f997b91de272026d96588308,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/11.png,true,12556,19f540c47814a0771e36e2806086d4e9061507cb97f95f220df00c21acbec16c,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/12.png,true,14516,119570c03f87fab835b3ef586ba837ae10f3c42bfcb1bb9571632c78a8774f07,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/13.png,true,26036,3c1261740e651ea5952f0e66c1513e83de20b63ea52ddd2fac313e747aad532d,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/14.png,true,27676,d4ed14c9ba1a48b4959617a8b55644562081d1b4a43281d0b089ff720d0db6d9,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/15.png,true,19266,fc9674f5169cea0f2bc141490c948c0d4996f260627da0169ec70cc174ddbfbf,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/16.png,true,17708,7f15678c57c8f7f8386caa443a7ca780f62802b892b049809a80f5038987f3d9,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/17.png,true,16039,4f7e3281a94d1db4d397040fcf20a21e6ae0c3119ae489b51c4de794985577bf,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/18.png,true,12595,66de55a93bd4719ca2363c6e79dd59596a422e7f0b8afba214a91be8e337e8ca,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/19.png,true,42247,0a016134e4f5448ded9183cd4eb9f833519473d94a631a0d87bf21f43fa0247c,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/20.png,true,27766,d0a827f012fb4ba03043bab1ed975841c93e714616d18c23bb85cf707e5c80c1,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/amazon.png,true,25433,d36f2c2d2eb37949b2371c71a7acf36a10a7e05b4375d34d1e50586b915aafeb,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/apple.png,true,39598,a642a2767bffee80ffa91e00ea54e3ce90dab62048253b9a2c1fe9ee550720cf,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/behance.png,true,13931,0fdbaf966400fe4c1a7513d7d54e2cfcebfd3f5a51413d8ea2a3cbf212749c7c,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/gift-box-2.png,true,15161,218bbdd946afc86e2bac039243db17e0e05055b43dc1a430cfe6891a6c18d55b,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/gift-box-3.png,true,26766,8a2d04edef1ee1389aa291609d252ef065769a98a7e599cd6add35756098d4ba,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/gift-box.png,true,134876,8edaf43d28462d5b7a33a8c4961732880733e2e2bbcac0b02c20a152b44ec551,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/party-popper.png,true,32755,7c628a6826ef6ab2d2a2fba57bddb13a885c5ac33282876089400cff24145c68,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/paypal.png,true,20708,d8de5ec9134a2d44a97d5d352cd6bacbfd1f0b23b043ad455ac6122e18e282bd,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/apps/twitter-circle.png,true,21821,f97c69c212134a44b17209cee1a5ef488e54f214fde06834f75d7199ce30c4f9,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/auth/forgot-password1.png,true,88619,7695b689fb4c9d6e3134764e6666bbd9c139f47dfaa33a5db3396382a3b04f50,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/auth/login1.png,true,59522,d60c3d0b41c5f996c31579b13fbc4ee94634360c41659dc3cac94b8bec75b26f,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/auth/register1.png,true,85090,5d723e6fbbcc055b71f4ec914324f27449e5b56d0d44435ed994b45ea69eae92,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/auth/reset-password1.png,true,68988,6f47092331187cd238106fd0070be1adb383fd51f9fc378a9cc0b46f0f972c6d,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/01.png,true,51939,930431d4ab5bb2f807a7c8bc93a6615cdcb127c89f3f6a6a3d4b7a3bdc68ffbb,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/02.png,true,54575,c586c3088238b9c7241ca74ce0ddb74b579e7dce4954153a4f28a4b1545196d0,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/03.png,true,43156,d0ddac9c714f159adacd98e6a13d32708ebc7d45386d0db9bf69de28429844cd,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/04.png,true,70935,c005b3ac34f5992a5b8faa03128b48567897316b6ea12bd262fc9e212942c93f,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/05.png,true,49735,fc23b676c83fbde59c50ab86b2544cb69b7098dba99894123f0d6350c51a2ebe,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/06.png,true,36196,a6a2b33d35b98815c596f8afa7871fb8a4bcf8799ba9a73d54ab32dbf5b0a5cf,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/07.png,true,39564,1fac5be143ea1b138ecc8b2a29d21ec4126b9178949420f1db4bcd9e5531a0a9,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/08.png,true,56541,ea84538866143a5ce2c899c074ae421197f942ade1885e6acabad8bfd2071712,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/09.png,true,56712,b52a5c6129264dca07da4a33aba0ed9cec809f0714f36d4868513186d50fdb00,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/10.png,true,64923,c86ee0c4501970b7a8963b332895f6818e05376a96d17922d3e48720cb43d3b9,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/11.png,true,39540,fbac850037a8aabedfa53e6d1d73fc117b459cfd90c859801b16f35f4dcb3c16,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/avatars/12.png,true,38218,458779d78223a4bd247083ddc5c30bd3b5726672d31bafb900004df7369242e1,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/bg-themes/body-background-1.webp,true,10516,bc616164d31607ebee94df0d1db4b110bea1c112db9e993b02db62b0472e49da,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/01.png,true,923092,2e180c8134b2a1525aa987b9099f3662f8fccb0fb7e9afeac6c4c242f6aad02b,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/02.png,true,747554,71e15d0e33272d06663f2d04aa5998e2aaec3dd977872a70314a3d0df83c0e4c,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/03.png,true,856115,ba44729880981b8b8ad7abab21fa424619e9df276dd943a01306bb89986d1622,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/04.png,true,492312,6f4b9cdc79ef475ae4425149c6868577c1268520d90025779f823615cc05d627,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/05.png,true,505892,b759f6622db295a4819fde87f3b826da84ade99a7254e0091f13acd6b0d031a1,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/06.png,true,693242,eeeb2f3b49018b34e946c68538204b7129884196ccbdedceba8e589cc6aa7a96,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/07.png,true,674442,f106443f1a209d8c206eb5a3b41cb0d694224158632a0b8abad2c6acbfaae5a7,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/08.png,true,728713,b5869c4e2b708ae51b6f4b7e54f96a8063c2402e323c866eb59584249491571a,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/09.png,true,635635,d7023ced3a30e8268ba682cab24aee4e6adaaeaaaf539e038affbba2a11b57a0,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/10.png,true,743005,093c4d61aaef6a0ac55ef58db59cae34267771d3c3db14157366d335c1b2deb8,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/11.png,true,862969,c05ad985e04511b08bb1305dd8723e4448b41e299908a736b86eab3264da55a8,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/12.png,true,684309,bf91b6869b66bdf78a57b33f95cb184e830f6c78376c637cd8f2ba948abf8403,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/13.png,true,753272,db038191e5212caa856145f3b509819d00239d9d41e00841f29b4df18e5ca9fb,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/14.png,true,1054985,250c65ee71f21bfc16edd273e440b4d67864cbaed8b514f9e536913fa45718d0,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/carousels/15.png,true,625643,4a3ef0c3a700a0cd0d74f24025e4ef2e5525ea2e41f79f2f9c586752267357a0,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/cat/01.png,true,477308,bfbe2471a1f857b68c37fa7d3319d7ebd953dee9ff38a6244543a3bc58f64a08,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/cat/02.png,true,878630,2aac6d444a07c48d84c46f241740eea8868c0896dd7e8f05168237812122dd2c,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/cat/03.png,true,833559,817dd3a9af1c48cf35038d64194f7ba2e8f25e05d4f582b4ed695492ccb563bc,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/cat/04.png,true,103213,5219aed6e0f14ed7832ff98c00146952bd9e7a0698d84020832a9a461484f356,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/cat/05.png,true,1475287,af22163e8a7bcb2c3c3ce9406db01cb6998e65589054f4299bcc9a9f351f7378,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/cat/06.png,true,1175850,28951160059944f9435843c5d43213a5eee42f238c9892a2e9c3250bfbd1a2c5,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/county/01.png,true,13296,c3688f27b4c9633f3f50feaa78071406e7be1c7b63dc40d752df59ba8c952b19,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/county/02.png,true,16194,0e90adbfac1ad31d5c601eef671216efef691dbd395f37ab82e156bde2010909,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/county/03.png,true,7881,329f79c0441a8516e75e17ea8a736903a739d32f97b35af8b5f6ed72a76173d4,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/county/04.png,true,10347,fe8464512d9649e31bc5aea1aaf927a557648b0d3fd144d87996af706de04846,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/county/05.png,true,28830,36064be00135725ccb92af80b63a3450cf01c65be466bf854b134ae9466886f2,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/county/06.png,true,22668,e74d72b279797f0486c4659a646354c787a55f7c3f062f7ca91d6fc35e097f95,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/county/07.png,true,16949,17f283f8c496798ca07243d8b870110ff8484bd2a5c96e79417050664e42038b,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/county/08.png,true,22060,05d9ee8ef5c243e50ae061d0feca9dac86057055964564912284870a7c65b334,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/favicon-32x32.png,true,2026,964ec976508c747ba10e7c6c363bdd25e15c4d85eda99ea43972c0adf69e5df0,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/01.png,true,109122,2698181762dab203842b97f3b7e544bcaefe59de1a6969507449beb3db55bb0a,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/02.png,true,161228,a0b50820c11a149761a58548bb5e85d2c2ce849b72d19079ab81a7b2415346d5,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/03.png,true,67876,98c9bce4480d7125204592438acdf8b96853fdbd6e7cc96b261d3506dd83b31d,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/04.png,true,148070,3761867f3e49db17b8c8cd7f545d29078f9b7dd03afa2cf43a3334fa07c91e49,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/05.png,true,81530,e0557ed9111c1e6deefe3da43e77c24c93e3e4b0af27e456d3164ec67022acc4,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/06.png,true,70897,3572cc3cc4b7c866f4bd3fb8ad20bd9be24a8efe14ea4182995a44f276473343,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/07.png,true,77806,df0e4291576a7f704bf8bed9fe60da657d325638f0240b322964d33f52e67113,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/08.png,true,75148,9ad4ff4a6777e627d1e4f1f89ab8626309f29cc290478106bcfc27d2cb958a13,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/09.png,true,80112,cdb20007da53d657b99147b74aef9737029c5f4194fb1b2158fa620b10e5367f,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/10.png,true,139500,7a8f5d6e3af2596c5588009eeeb4f3ee800d181a84521b532ee871ca193202a4,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/11.png,true,75538,0155cdfe0f6f15b5184e67600bc1c816f5de0d8a74911641740bc405c88c464d,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/12.png,true,130638,6c7f4966d9356ad84c5b0a0f1de04fefec776558df3f563e9f6f57c6fd01aa34,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/13.png,true,85637,01f990b85f63b98354a5c7eaead5071cc4872b0c395195615a38f6901a96ad7e,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/14.png,true,290143,96d8d43dba4d6d56f61c73fa09e9cfa5e28210965b499d6a2827ffc4d8477ae0,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/15.png,true,452344,94f53505a4c3fad4e88ee10b2e95e2626cab2818e93c1dbdd704bf3de3a6cd40,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/16.png,true,164785,e8a01d8e3a3a9b18069f3abc114dfc92200636ab59f0ee7773b732e804c90da5,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/17.png,true,143609,83df2d84834c416e439186b661a63219d3e1ce933f7c167c13ba921b8c60131a,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/18.png,true,243528,b839dad5d5c7f87dbbe4bf1b2a12dbcf4262a559c9c4f1115d290649b77f2007,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/19.png,true,370317,0c7af7c8152dbcbeee34e39ebaec168cd40afc2e36e9179f33c794ddc6fb4888,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/20.png,true,162646,0bb12601184849056031964617242b5545ef08ba418c1f126980a5332640fcd3,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/21.png,true,205974,ab955683708bded041757a6badce060b24a341f64ba99aa24387347e4ec67a88,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/22.png,true,177651,4f5c33ee5a3b12e04f3fc0ffe7095f3b781473696606d87efa90bc6ba95a43df,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/23.png,true,175419,18f7e58b950c5348ae6d3dfe1d9dc044552410d2403a90ee46c06e142895e2ca,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/24.png,true,151640,b552a1ca98b76e046c9b2ff30762e5aeb133cc0fa59d89b86447e8fb9db13415,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/25.png,true,93649,508ed8bcb17628c7bdee83051c0caef9ea223167650a125ed0d17836e2daaf6e,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/26.png,true,226453,f2934dfde4ca8fb84646aabd31ab344eae40aff1928aef976dd867f5e50f2c60,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/profile-cover-min.png,true,232123,3d0ee101c2a98b8cdd2c977c460c835b37e31fdde8e4ceaf57d9ef27d35a5ae6,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/gallery/welcome-back-3.png,true,54194,6a2cbe89757ea0d53186ee81da6aaca59ede6be92510cace78c6d94b70b9526e,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/logo-icon.png,true,29166,e8ecaffe3cd7c91a39004effeb88c7128a7619fb48c92ecb22ba965ab15dc559,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/logo1.png,true,10190,2c709bb6e2c5c91e715833738a73382584de05318333907cc88126b5f265de56,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/01.png,true,16054,1fcd70e570f3e08fa15ebb30325c21cf55f5a87c024f9fe78a01951e8b7f6622,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/02.png,true,13397,867c7b70cec1e54ef1cab94896fe139f2f55e12f43ac4d54e241d11e25759bc4,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/03.png,true,13626,375cd83e5fb7ea5b3a278bae8ff1b42c748b53da9aa5e6338cef7bb55087e034,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/04.png,true,20763,3773cbfb52088f164b0cc55f006c3b56972bae3fd103d62573d614dd35a07306,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/05.png,true,2947,8ee5be289b25fe1868edb80dd7ebd3f8de6f9cc581c1324261bc74146a2bd0e8,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/06.png,true,42155,d5f44cef644861c76822b95559b8ccc567fe69bc8c6744e7a16be560a097b548,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/07.png,true,18494,67561b814d3b6192831a6edc38458e52506382ba823df017506375c5de0097cd,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/08.png,true,24119,cfbbee4b243d258f0e01f8cd9591e292bfc9d11223271d1ca2e4a058e4f78e86,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/09.png,true,31168,18916f6e1753c892be19bde1a3a43f05f5511618fcbb69b988a7dc26dd51fac2,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/10.png,true,10931,7792f925c8299e66390480d6068071c87bfab4828253d0bd49d8210defc2bc32,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/11.png,true,27316,aa1a5e07400324b2ae485a22b73c68dd5ebebbfbebaa4b5108dc77ce2a5ce99c,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/12.png,true,10435,873cd44d9c5fd1126a5564c3cf568d74417b5d2352ff959838565126c8c87898,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/megaIcons/13.png,true,22632,ea57060242c02e3e0cda30b76ad9c2be06c048d8d065db0c4acc94659e043fbd,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/orders/01.png,true,239836,082adae98a741784d2f74c41d82c24aec28d60fe7131f69dce9912f51e92c80e,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/orders/02.png,true,107456,02fdfa29a674ba35dcc22b385c4bc86851247c3cc5a99b45c09ce7c6932d0e4b,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/orders/03.png,true,98631,79bed3b16a56aedef00cfc1a4bb77e541cfa1b7cb25e39274cc2eb13153e5776,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/orders/04.png,true,636585,3a0a553297af794a9040593b7948758e1948bebdbd0b19b2707f708714c234b9,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/orders/05.png,true,298718,777a1c4d09ce9360a3c52c60d8fbb14d17d410a5b86851f89b58d3342874bf19,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/orders/06.png,true,345626,a9223824adfa14fde749ac23175b80c2fc08fb19a83b49d19af64fe0af68ba34,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/orders/07.png,true,590812,224638c1d26f52e34f26b02fd130d019fc377b63125e18f8e2269e4d081cb667,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/orders/08.png,true,540165,459666d727f7049117147afd1670b3b38006da418fea67ff4dbe91704028ab39,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/orders/09.png,true,384838,1816bf389b76e3243a1fb086ec40c8093b4ebb8464b81d1ecd1c09fd58a298a9,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/projects/angular.png,true,25432,853a370f520acfea0d3838460d49bb5a78a4d74ae245edf953eccc52a3acf187,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/projects/bootstrap.png,true,23414,1cda3072804b447a46dd6baf7fa85ac81360893ce45b61cf26f7722e63ee5ba4,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/projects/django.png,true,27463,1425624f5351f6c775538e55e566907f3ae8037b8e618d831ecfff0d2ecce7be,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/projects/magento.png,true,58209,17fb6015950e798c6082c697b004d1668f7d5c226066cf2778ff2b4695a4076b,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/projects/python.png,true,5324,6021eb25e55783721114ee1aa1cc0bebd74b8d9f88af8881e98bda5a7eb09bad,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/projects/react.png,true,10633,5203c426d86f1f9d64db47cb4badf84aca509805a50a2f42a4cfaecee832ae18,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/projects/vue.png,true,5625,9a26e58aaf8d3e9d687e538211b051d97ec20f188f0d748b04cb33130895e94f,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/top-products/01.png,true,43751,0e538da568b512e0277b0ded0911927b11045657ca202863bf372a91e21bf409,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/top-products/02.png,true,41752,f008144201cb639c6c3bf8ea7092dec5a2d5bf12d16e7d8e1094f975c4049dd3,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/top-products/03.png,true,51716,e5a48629c399de12ddc678335a7d80b7704735c6dead3b840a501fdad575807f,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/top-products/04.png,true,70655,09328c38c3ccc8ddff46f40c1cf00b9fca92cfea18ac2c5c0391c80d2eff1add,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/top-products/05.png,true,62669,805d411e1a4b6aa76b3ee5d03bec6cf55cf76344e805a72fc1f5b38ef65f6157,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/top-products/06.png,true,22217,2bcc7b53f51052505a87e60c72ee1a4a5972e5784521954145d4aef124a660fb,Unreferenced duplicate asset backup tree
+assets/_backup/assets/images/top-products/07.png,true,32121,eaecbc74f4d50009f5ceb5a53fa217034f93fab3de510c6ea00bb700ad75e690,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/Drag-And-Drop/dist/imageuploadify.min.css,true,2533,97a128d3d1ed080e6a6659291e9ea21b06be8bd3967e35b7ab1a13c37eca6aad,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/Drag-And-Drop/dist/imageuploadify.min.js,true,9532,1036c0cfd4e8c7bb66ec3a20d3e09c6763df8f0082596a8ab44c493628fadfd6,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/apexchart/apex-custom-chart.js,true,9518,413f5198dec388630c8fbeea31205ef947292b94deb35888e4461f3c3e0bb345,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/apexchart/apexcharts.min.js,true,512623,9b98f8810254c0454b0d071dfacff782f5b7126f2c625f57319def58e1c450df,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/apexchart/data-cards.js,true,14458,840351189eeb43a2c75ed51dd8e96445dd3a55727ac4122e7697f19329f660e5,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/bs-stepper/css/bs-stepper-custom.css,true,6739,24a71e56871276130246a8d72beed8ae96eb7b83d70eed53f48021b29120921f,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/bs-stepper/css/bs-stepper.css,true,4179,0f2833ad9a7829d7dbdb47c27ba1ea77bf4f67a064e7c7a99eade158836250bd,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/bs-stepper/css/custom.js,true,5887,24d0c6b20299f96671d0ed2a54749073bbbb35a93cee63dce998f3e99f916767,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/bs-stepper/js/bs-stepper.min.js,true,6233,b654098579cc21afc57fb7b3b0a7853dce55820ac3da0bb95af5543593ab38bb,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/bs-stepper/js/index.js,true,3486,7fde514c06754a95a024fc75fadd7c59edb442383c1902e9c11fee8e22958564,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/bs-stepper/js/index.spec.js,true,24255,c88c6d95b571cd4dc4859591adcfb61d8335c5a0ac9ef1865dd4a382b491120f,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/bs-stepper/js/listeners.js,true,737,3f899e3ccd535538475bd125747a4a79d5fc173f2a2e527c3f72dbe129de7409,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/bs-stepper/js/main.js,true,1584,262e9c8a05f8a296ebfdc3d19810a12ff8ee6c66d846575c27d42c25362cf29a,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/bs-stepper/js/polyfill.js,true,2029,b118e431ba017bb50d8ae456070dd0396284262be62214627c520ac14e4a4452,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/bs-stepper/js/util.js,true,5006,ffa57c45cef1233857f94860e85a05ba8d09001210be33070aa3c9a893ab4e34,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/chartjs/js/chart.js,true,203484,b63c7df7f5da90ec6ef589da8d21fe72c43cbf8a0ddfe2dc08e0c4989855d71e,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/chartjs/js/chartjs-custom.js,true,11676,7a8d9f080d37e68571ed13982c7cb62f123d01c0226ebc9425b424fd398b9c12,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/datatable/css/dataTables.bootstrap5.min.css,true,5375,096f2329dd7b90e76173a9112b132d58b705db5525dff5d97fa176539d026cc2,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/datatable/js/dataTables.bootstrap5.min.js,true,5908,afc2df43e0a0e0aafb9567a5bb32f14118bf5a791563ab0b643dab3251834c16,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/datatable/js/jquery.dataTables.min.js,true,2184131,fe022de7868eaab54c445da96c9e71a9bd43f3c606bd9fcbb5d60e5d1dc7a003,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/cors/jquery.postmessage-transport.js,true,4596,42379c63129e5b2de80cdc2917eb9c450c878a2947ff3aa48e89de0c032a2dfc,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/cors/jquery.xdr-transport.js,true,3503,9e9b828c7b899676e1fdaf1cefe8ccd60480d40cf7ac6816abd16b839672892b,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/fancy_fileupload.css,true,15059,c0339a47d6fffef61ee443aeb2c9a42ccfb778376d279d27a1b857473df01a8f,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/fancy_microphone.png,true,868,b431cbb61ded0379b2d1ff430f0af8f457e810375c7aeebe0287f8f38c43ab83,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/fancy_okay.png,true,264,bd95f804f1b083cd5fda6dd95384861a5bb398f70dc55cc18ff7bf97288e0a2d,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/fancy_remove.png,true,256,5c93947ccecb681580bae6560ab65f04d506e951205f32fd766601a9855275d4,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/fancy_upload.png,true,3172,4391735eed4aaebaadc06bb64402dd9747b38c704bd2dd9452a53942c2bb18a7,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/fancy_webcam.png,true,1098,6fd9ed7311273974bc4c2f3adf03164626f5633c7fa732f06fbe26734b9ea0fc,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/jquery.fancy-fileupload.js,true,28550,c55af9c564685039ab53bb98760f2e2b39b95d75ed44d6a116f5998e9760017d,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/jquery.fileupload.js,true,57707,2710e5aa36080bdafb5ac0d871163d5448411b96bc5181513b76def17c26c49d,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/jquery.iframe-transport.js,true,8774,e67cc857529daf1cf3f89f11afa572b80e5104048e4890ac91b31822bcf01b37,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fancy-file-uploader/jquery.ui.widget.js,true,24355,f4594419502a5b777fc14bb5c4cee0a24c9b827a8808f9bf11da4f96c3942d20,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/form-repeater/repeater.js,true,2844,8aeb7ef8420edaaab3ffdbacbe191f57d2e500548a03f92021a4dc3f581f663c,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fullcalendar/css/main.css,true,41142,63399a693c1493d659e66f1fcf533a7d2860e67fd605a23282431b46dccecedd,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fullcalendar/css/main.min.css,true,24939,baaf4f36533307ed61d35223f5cc7bcde136391da92c07d1c37b9450e38f29d0,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fullcalendar/js/main.js,true,689756,5924c1b7190040c28a3d22180a75beda5c80cfa69f6dfc7af8dc915c48851a57,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/fullcalendar/js/main.min.js,true,247430,85e70782333f8513aaace2966fc08109813a609d9730af801606008662ccefa9,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/gmaps/map-custom-script.js,true,6578,74275e0576ef8e6402be4ebe65197f7a67b868de07cce0e89ca9f63919e61be0,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/input-tags/css/tagsinput.css,true,2390,b3dd0f8a74af7b4bd03fa486192d9a93ef0ccf3c7541079172a6f28d8bcded31,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/input-tags/js/tagsinput.js,true,23353,2c518663020fdcaaadeb6d4e4e986ca06692256aa8fc5e4345c8f6b67251713c,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/metismenu/metisMenu.min.css,true,1945,08d0de4d22c52023aa48d2bea9535cea1ba65a9ff33e8dac8443a64abafcacce,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/metismenu/metisMenu.min.css.map,true,516,6074789e2e07cb804d86b7e7970c4699ec065b9c94b652a15339bcf273e7826b,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/metismenu/metisMenu.min.js,true,4767,4181c9fb20acdfa450197977f2704dae9ffa43e7f84b63f5c02f204c87868a37,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/metismenu/metisMenu.min.js.map,true,14670,6d6bb49736ad364aa83718b24e270334e6ad478ce0f2ddae99bad8fa2e40a74e,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/metismenu/mm-vertical.css,true,1056,53fb29395217147227056fb9bb09b919bcacc6f9691e1f572c901289bbae8212,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/css/lobibox.css,true,28857,032d219eb4884941bd20ba45759f512eb3a28bef705a66642e4127ff512fcacd,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/css/lobibox.min.css,true,27799,c6d45fc502f06d1800be96bbe5dcea7154b545d3bec915919d98a4ea0bb0007b,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/img/1.jpg,true,6291,9886540e3dc480d2297391af42d4f34ace3031e956ef341edb8036c897c4ace2,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/img/2.jpg,true,13675,8f494961a406901f0d270d25c20d18e3fb66c821b53fa07bd7c004cadc7d1a83,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/img/3.jpg,true,19876,a778955707ab8e2486c65665384cc5d345afd02ba8179bf720aa3142de3a375a,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/img/4.jpg,true,26207,3e50a12b6376b2e6c8f668ac62b577a0327d72bb8f128908b4a3f8871123c144,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/img/5.jpg,true,6446,d2a650f7f18dfa6b74ec4c411470d4f8d79289626bda4164128d375e4234be71,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/img/6.jpg,true,25404,11422e344c9a1ddccba7da62132ba9798e1ca3189fdaed212887553d82d344f3,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/js/lobibox.js,true,58635,effcc19e16763e83fc9b3126961d17876bb4816661fca5882e22af22edd5eac1,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/js/lobibox.min.js,true,26071,4e52d880ad386d41d01d9ab19cc7231c8a00dcad489fbfd5ca67890085476b80,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/js/messageboxes.js,true,40105,20c3d9c2242a676793e18cbb41491ac8666ac23e15d0532e079db462a59c7da5,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/js/messageboxes.min.js,true,17850,584027e0785f792c4cc27c734bf4656c7b1c278d69f53382d656950239294352,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/js/notification-custom-script.js,true,7648,2d1688096b33df7d6ce38ca89f131248468ddebf9ab7fde5307bbc48edf2c1a4,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/js/notifications.js,true,18528,bbe9a08757cf48e0ca6aaa39aec8228707c9836f961e3a4b74d2f320bd6ad144,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/js/notifications.min.js,true,8221,38a1184f9b8cbb55e55b455b80dc2ac48253c50cc3e2578b2a3e8e47d820c41a,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/sounds/sound1.ogg,true,10626,d081da0725d9041dfd81c631f73c9339d6b79823d3c4fc99bda89f335e68a351,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/sounds/sound2.ogg,true,27645,0f486e7226b1dbf38c01ba905397dbc91e3dda9eb16d96a0f054dff46796fadf,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/sounds/sound3.ogg,true,20335,622a9c054b2b796b235dccf4b09874ef67dda15dd475a0c86479f6658a1cbb83,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/sounds/sound4.ogg,true,11962,0d4106570d60a8a7bc25c31b75c33376e23a507b35b12f40a7f338dae9a7b67f,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/sounds/sound5.ogg,true,13668,46207480ab8f3ae75fb8167c8ed04fa9443f5fcdd0a667c205aefd9a39351487,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/notifications/sounds/sound6.ogg,true,26395,a266fd3ce86a9d375d11ee0eccbcd078302a1609556f6909ed72beea26657a82,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/peity/jquery.peity.min.js,true,3722,c02a7b40730838154e1f2e184e35ca01400cf91a226d5747f524ea494ff93278,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/perfect-scrollbar/css/perfect-scrollbar.css,true,1819,7df02cbdad5be43843d5494d69649e6d3f15d3695b279f032af44c76c76afa5d,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js,true,26482,13eb5bf323748eeac033a52c0808a6cfd869aead32081ee3a5fd275d12d26134,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/select2/css/select2-bootstrap4.css,true,6833,c9832203d4275e563e22b9b537935f5f26d4f41fb81f1245106b4ce56db6c242,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/select2/css/select2.min.css,true,15276,fd7d8a62c55e0811b33372fad359ee29da46961e78f0c7e9bd4d8e2cb47e12cf,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/select2/js/select2-custom.js,true,11360,d11e7b03ad91eee77fa0c85c1950bc11bf417bb1d86104fc6ea6d7b20b71b5f5,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/select2/js/select2.min.js,true,67751,1cd91b9dd3e258ce4421181a85cde15a2b860fa0adc0580c7c4534a37cde69ba,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/simplebar/css/simplebar.css,true,2964,199bf5253860461e080930bec92048b82628a653b0d6ccd9dffd54fd0870c468,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/simplebar/js/simplebar.min.js,true,58025,0ae7775d265892b62ff76bdb7d71acddcc2e136e1bad2906c0066f45a70ebc93,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/validation/jquery.validate.min.js,true,24604,e9ed0df9626254a05e4e2b4ad46292c0f8b7adb74fa4bb6ea9a8a2b598de0f6c,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/validation/validation-script.js,true,1546,454e361304528d9b7f651ebb148cfe9e82cc753a95a71ab418bc314bc73230af,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/vectormap/jquery-jvectormap-2.0.2.css,true,6715,02c3432543c11dc94397b2eb3f592d137bf78a9f164c87f6213daf770a61f168,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/vectormap/jquery-jvectormap-2.0.2.min.js,true,108150,956c01fb5802de14d903b71892776d1591d0d9db8ded97bf5d8091468b32cf87,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/vectormap/jquery-jvectormap-au-mill.js,true,51928,e0f9a9e5837ad5837b340a755d1a8b7822ddca2445932c7c5b6932a8e1576a9d,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/vectormap/jquery-jvectormap-in-mill.js,true,114804,3015825846233a8aa999125d5e7a026453a112649d5dc2a09691a41f29e58aef,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/vectormap/jquery-jvectormap-uk-mill-en.js,true,62840,4f95ebcb228811cfcc4c1403357ba6ae39372e5161ff7cdb886d7e4478e19cec,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/vectormap/jquery-jvectormap-us-aea-en.js,true,112067,b781e1f79225a142af7102ca1028bb226e6a22af49ffc36c6f604c22f2640262,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/vectormap/jquery-jvectormap-world-mill-en.js,true,104252,b6cbe3b9d8601a14f8ede7eeafdd396bb34e1c67ee64768c80d26671b1f64d26,Unreferenced duplicate asset backup tree
+assets/_backup/assets/plugins/vectormap/jvectormap.custom.js,true,1671,e8702934b61a803fcbdc11325273270f2801261d39c66acfe5506f4e910645e4,Unreferenced duplicate asset backup tree
+assets/_backup/css/.gitkeep,true,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Unreferenced duplicate asset backup tree
+assets/_backup/css/bootstrap-extended.css,true,17927,5545ff67b41c87d36376f9e7d7df9b5c008dffd65212583d7e259731c0913d41,Unreferenced duplicate asset backup tree
+assets/_backup/css/bootstrap.min.css,true,274021,6818a2bd86cd9b129b6e611fe905ddde07887aa99f4c2dbcf9d652d6a3e8c179,Unreferenced duplicate asset backup tree
+assets/_backup/css/bootstrap.min.css.map,true,521459,1403649b6efd65c58d40205fcf0b7b02d13f26f4eb8fcc166fa504f98804a6fa,Unreferenced duplicate asset backup tree
+assets/_backup/css/extra-icons.css,true,146336,23ef3a5a65720c59dfdf9fc786f8cf2d37fa338bfb046b0c6a7b7d63c4d4245d,Unreferenced duplicate asset backup tree
+assets/_backup/css/pace.min.css,true,2351,4108a96e7a69a30b9579ffb5a6940bf0c40feb1f27a1a1409f28913200959a0a,Unreferenced duplicate asset backup tree
+assets/_backup/images/.gitkeep,true,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Unreferenced duplicate asset backup tree
+assets/_backup/js/.gitkeep,true,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Unreferenced duplicate asset backup tree
+assets/_backup/js/bootstrap.bundle.min.js,true,80674,675e4a6c5aec1cfc171cf0fe6ece44c04431af28653ba552270610fc3aa360e1,Unreferenced duplicate asset backup tree
+assets/_backup/js/bootstrap.bundle.min.js.map,true,330849,c5c106f5b1dd2ff4b4fb60fb894fb47d31e92520b7411fdae301d6a2cd9d9ced,Unreferenced duplicate asset backup tree
+assets/_backup/js/dashboard1.js,true,13090,95b8ba3a90186405216619eb02b71c8450489fc446b4a0c2c01642c1ee6f25e6,Unreferenced duplicate asset backup tree
+assets/_backup/js/dashboard2.js,true,15251,0757eb263df70e243024654efa6b134846a7fe3bbd23fdeab8011e0464de9db3,Unreferenced duplicate asset backup tree
+assets/_backup/js/data-widgets.js,true,25159,2246f6f2a2a053060a3685b06d55fe869a5b3e619a24d27b313c8789d86aa7f0,Unreferenced duplicate asset backup tree
+assets/_backup/js/index.js,true,7829,b743229f280c2725af63cbea334c0eb024a630eec257b229e52ebaa928bfded7,Unreferenced duplicate asset backup tree
+assets/_backup/js/index2.js,true,8432,f26f12445ce625923ae90c2bf594b6d45ec1353fdc87589f7823c1fc2f013937,Unreferenced duplicate asset backup tree
+assets/_backup/js/jquery.min.js,true,89503,ce9d07500ad91ec2b524c270764ec4c9a33e78320d8d374ec400ede488f6251b,Unreferenced duplicate asset backup tree
+assets/_backup/js/main.js,true,3530,993711a98451bff449041655a8d8aacde103c1df4ea48d218b5ffd2700b1bdb4,Unreferenced duplicate asset backup tree
+assets/_backup/js/pace.min.js,true,12293,62fa616e35ad4686909a307b09da66ecd3be9a3a658d58a61f0557ec6d691736,Unreferenced duplicate asset backup tree
+assets/_backup/sass/blue-theme.css,true,23032,c14eaf5d9cb2f59987dd9932cbe2af109899b89b8d818a6e5d47c06822b34c58,Unreferenced duplicate asset backup tree
+assets/_backup/sass/blue-theme.css.map,true,5291,6ec8f5b06a037440c076d4287df4397747ad2d7eddec3c46b5202de38a7f7f67,Unreferenced duplicate asset backup tree
+assets/_backup/sass/blue-theme.scss,true,18535,78a78636fd9169a8cf92f5fd9bd09d7f64ccfc44ef4dc1f54d00a4fb5389523f,Unreferenced duplicate asset backup tree
+assets/_backup/sass/bordered-theme.css,true,458,fd8b873dca19247ed3e4baa4081da2f70781416b678c0dfeba8ae1e9d91b41bb,Unreferenced duplicate asset backup tree
+assets/_backup/sass/bordered-theme.css.map,true,237,402d1655f2765ada8b029f3685134e53007e9c35fff6c3006dd76a247f6403f7,Unreferenced duplicate asset backup tree
+assets/_backup/sass/bordered-theme.scss,true,411,e941bec648d7f0d147f1e717ec0e9b283e5832b2f7ddda21a4de229503414d08,Unreferenced duplicate asset backup tree
+assets/_backup/sass/dark-theme.css,true,10639,cf57edb68f497ff4329318ce5165477178a31943862cef6c4b76ac2db78822d4,Unreferenced duplicate asset backup tree
+assets/_backup/sass/dark-theme.css.map,true,2330,7ba36eccad91b71e317b503695bb01b4fee146647efef411ce45aaa3a8b183f9,Unreferenced duplicate asset backup tree
+assets/_backup/sass/dark-theme.scss,true,7885,00e86bfb532c6842d3ff6c8b22a425a12f77a0747f78ea07c6727d2ee009817c,Unreferenced duplicate asset backup tree
+assets/_backup/sass/main.css,true,33553,0b8f042355a4709f6bd351029182f2f987fcdf7c2f503b331c672caa35c41047,Unreferenced duplicate asset backup tree
+assets/_backup/sass/main.css.map,true,12946,107eb5fe2f764179ae791bf67f8dba5147e035475f7fe0800883bcc46eddf268,Unreferenced duplicate asset backup tree
+assets/_backup/sass/main.scss,true,32105,168fa3112bb8c2f2cd04b09c17551bfc86ead34c71a957832320c2ca6a73c8a2,Unreferenced duplicate asset backup tree
+assets/_backup/sass/responsive.css,true,3131,66fe455cc0dbc088908c6e96487d8ebd344046096fff06ecac26c5903e7275eb,Unreferenced duplicate asset backup tree
+assets/_backup/sass/responsive.css.map,true,1417,2a4928fe00ae7f831fd3169240b7f50ea2a5f3765c196ddf0cdc1f420a2abf67,Unreferenced duplicate asset backup tree
+assets/_backup/sass/responsive.scss,true,3157,6963d4a3d2a245da524c5ac8e6273d44a5a2ec2e9ea85e9b586a464f8cc569b9,Unreferenced duplicate asset backup tree
+assets/_backup/sass/semi-dark.css,true,3960,4a9689d035703f5b92a06375e7bad1161c7d8813e75eece40b2b1551c762f019,Unreferenced duplicate asset backup tree
+assets/_backup/sass/semi-dark.css.map,true,913,3900ae42bdf524f5a68ec52cd89e76d5b90fbec58a1058cb0b3c0415fc6d19d0,Unreferenced duplicate asset backup tree
+assets/_backup/sass/semi-dark.scss,true,3156,2173fabfe6b424167de5d449348f67ea5b395d501cc1141bac94d0e543250125,Unreferenced duplicate asset backup tree
+assets/blank.html,true,22179,a32c71e6fc0e717a8beff08302e1b2584033616736d9c39a4aecafc501087151,"Third-party template demo entry point, unused by application"
+assets/buttons.html,true,33554,4b5205363018f925705338b95cd5b7bf9e281db986868e6ac667613d7e8618d4,"Third-party template demo entry point, unused by application"
+assets/cards.html,true,32839,cd0270df79c4c3870f1f9df31bf857b970a186b9519bd7203d994b0c5b970b79,"Third-party template demo entry point, unused by application"
+assets/charts.html,true,25776,2a5f64a734b20e86e2a133a6fa773eb4876541f723c888423a44885d25a8b0b4,"Third-party template demo entry point, unused by application"
+assets/forgot-password.html,true,3629,641d951f206f49fb2396b8e3da0ac6a6c4cec95e0f9957887941888a9feaf330,"Third-party template demo entry point, unused by application"
+assets/index.html,true,43540,441ad6b8e21d15906cc5fb3580603037df8e561d05178e7ec761424964791beb,"Third-party template demo entry point, unused by application"
+assets/login.html,true,4807,bc253b33eafcee285c191f51d34c08adb84b39ee34892b0cb495cccfe992fc86,"Third-party template demo entry point, unused by application"
+assets/register.html,true,4831,4b350a14e75eb61f9029dd742d8d4f8ed16151b995a6134e126b09fcd4d4d585,"Third-party template demo entry point, unused by application"
+assets/tables.html,true,52273,0b20a04e84b852352bf79f12b672ec6d887cd4507f99ca2c9c02f24172f850f9,"Third-party template demo entry point, unused by application"
+assets/utilities-animation.html,true,29164,c977539f27b0384057dae545047c6453feaa2925aff4fc36e966c2b77a20a3eb,"Third-party template demo entry point, unused by application"
+assets/utilities-border.html,true,26759,f86669216a07d46997c9edcc73e4aa3b534ffa6df86c35af75d7f2328ca22ee9,"Third-party template demo entry point, unused by application"
+assets/utilities-color.html,true,27802,b77c9be9a88f45c8bc21d7494cae1f43cb0598ffd653ceed00c9297c64f3eefb,"Third-party template demo entry point, unused by application"
+assets/utilities-other.html,true,27179,9320a36cd6e7962ec63a822efc22b635632d820670719a0c9e492d08dcca22bc,"Third-party template demo entry point, unused by application"
+docs/CPANEL_SECURITY_BRANCH_TEST.md,true,3766,1077db7a9fb998fc53e27e6255036491ef1414c2ce7c63f633c38f03fdc580f5,Placeholder or superseded project/staging/status document
+error_log,true,756449,911c03fb33c545ee41ca5431f7c848616ca3e9a99d53f760247496bfe103d136,Generated runtime log; archive and exclude from Git
+organization_membership_approvals.bak.php,true,17641,3527e35ae1508f70af49aec249db1207bc919fb91de57f65ea2fd1a023526e22,Unreferenced alternate/backup implementation; canonical page retained
+phil.php.bak,true,618,0f11304c70ebd593348a58d17a9967a61ba85a3df02052578aafe6e061217f0a,Unreferenced alternate/backup implementation; canonical page retained
+readme,true,9,f2e374ae4928f271a3ce497d22ce32f3f675dd5645d48f34ada927ab5de2f151,Placeholder or superseded project/staging/status document
+scripts/audit_permissions.php,true,5908,8c32f54dad9896deb70ecb0131cb2f3b1bedd2fd984bf76cfa0cd6f5194aff0b,Obsolete bulk source-rewrite/legacy permission audit utility
+scripts/comprehensive_audit.php,true,8676,dfb22c0f5dc19363af8484f9a6001c2e97ce86f9a89daee9108837bacd7b3069,Obsolete bulk source-rewrite/legacy permission audit utility
+scripts/comprehensive_fix.php,true,7563,8a2c53a43e8767819a7934e52a3d188adf7d053697b49ee36f0a7ffc0800d9dc,Obsolete bulk source-rewrite/legacy permission audit utility
+scripts/find_missing_permissions.php,true,2756,e9b7b1d28f721f5b813c5fa4d588f777fa9697374687dbce50738f98b2df4762,Obsolete bulk source-rewrite/legacy permission audit utility
+scripts/fix_api_files.php,true,1748,45172b4ddbcdadfffea82596855dcb4646167ce1df30748bce61bfe85cd620e4,Obsolete bulk source-rewrite/legacy permission audit utility
+scripts/fix_function_exists_pattern.php,true,4506,81c36c725897bbe964cc2a6f8736c9de0d72b45654f6a486082e0f82fb528956,Obsolete bulk source-rewrite/legacy permission audit utility
+scripts/fix_permissions.php,true,6871,0a8b28c900c8a5069026a93982b92552338ffecca6b5e0b1f65ffa7d970489c3,Obsolete bulk source-rewrite/legacy permission audit utility
+scripts/fix_warnings.php,true,4620,3ef9147a7021b9085950d37abe241e3204f486e94408a73867a7371cadf90b94,Obsolete bulk source-rewrite/legacy permission audit utility
+scripts/migrate_permissions_helper.php,true,4337,5afbfd937261bca7d8d0ddb292fb64309bb1bbdf9a445a31950b5352bd576433,Obsolete bulk source-rewrite/legacy permission audit utility
+tests/TEST_RESULTS.md,true,8286,2e7654d5e89e1fa93d481b214bc0dc46fa15bf4147033441fb194f3101b7ab17,Placeholder or superseded project/staging/status document
+tests/api_test.php,true,6271,e62ea41c6f3fde46ebc9f7bcd31a3cb884123e7433aef7634d8c6ac988413794,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+tmp/age_ajax.html,true,10360,c987c6ca5af9bcbc76ea909fe4ecca8e70bf9c67ead7a3296b9b6800dc06b409,Generated HTTP/report captures; no runtime references
+tmp/age_ajax_headers.txt,true,316,3705b1d7ed2eb0156f0e3d0f1b688fbe97f84f5482ff76f1f2f7bfcc1bce290a,Generated HTTP/report captures; no runtime references
+tmp/age_csv_headers.txt,true,399,9cc3a3825c00cf0bcce7a3d65ad990b94359377dcddba305379d3b97b00fc438,Generated HTTP/report captures; no runtime references
+tmp/age_detail.csv,true,2705,0a77f7dd0d4f4a53f4972c01f513e1e5fd592cf9505eb5a4aafd50b0db8079d8,Generated HTTP/report captures; no runtime references
+tmp/age_detail_csv_headers.txt,true,399,c9ab846b6ef9fbfcd1e21ed67814d9ce101af0e00e2776c79d79624a3cb4c5cb,Generated HTTP/report captures; no runtime references
+tmp/age_final.html,true,179542,d598d1c3b83492525ed5cf56fc1c5b6561e3581327039af8ab6983fd627559f4,Generated HTTP/report captures; no runtime references
+tmp/age_final_headers.txt,true,316,42dd1d3eebe781f60b265b182e4d35daafc075839fd85702435c2cc35b13c8ff,Generated HTTP/report captures; no runtime references
+tmp/age_headers.txt,true,316,59374ee059a38d7b05b7dbf30f4cdf9fc7581e1c7dc6203a3cafcb84a77f1c9c,Generated HTTP/report captures; no runtime references
+tmp/age_report.html,true,181479,c05703224b2f9fe2649bdd2380bda724fd8569439a9485a7750a1a9bc259d3ae,Generated HTTP/report captures; no runtime references
+tmp/age_summary.csv,true,28807,293908af2e9db9b15e2b7ca1a406b183f80506a4081d395061c4a23da057718a,Generated HTTP/report captures; no runtime references
+tmp/class_ajax.html,true,12182,2075767ac0c942f79dae94642d755378550c84864dd10b56c3a7b3bde1ce66f9,Generated HTTP/report captures; no runtime references
+tmp/class_ajax_headers.txt,true,316,1968b6a8188d7451c1f39b66ac22cfd487f4751b7b5b9eba96e5376717c90939,Generated HTTP/report captures; no runtime references
+tmp/class_csv_headers.txt,true,399,59c62e7d5aaa098fc96868b8e189a61b4905054f44768663066845db31d36131,Generated HTTP/report captures; no runtime references
+tmp/class_final.html,true,180104,e2a728e33b810d67dfb35c33720d6bc0cce18660f3cbc0f4600c2c18f39e3c3a,Generated HTTP/report captures; no runtime references
+tmp/class_final_headers.txt,true,316,42dd1d3eebe781f60b265b182e4d35daafc075839fd85702435c2cc35b13c8ff,Generated HTTP/report captures; no runtime references
+tmp/class_headers.txt,true,316,6919ce20f022c4229c77b2dd1ee41bf49073efb41f93e5255c384d8872027be1,Generated HTTP/report captures; no runtime references
+tmp/class_report.html,true,181944,56fffb9f624c6d1abc0469e3e8bee93abe09fc88af1eed9501272c405b8b2236,Generated HTTP/report captures; no runtime references
+tmp/class_summary.csv,true,163886,3207896c775e654288be7ff3ad09359cc84c8e47779711cf180e1251609c0665,Generated HTTP/report captures; no runtime references
+tmp/day_final.html,true,179186,60ca349d58a4baa6e0f4ad12536c92186893bd8bd2ba3566e4b5043d5d3c4873,Generated HTTP/report captures; no runtime references
+tmp/day_final_headers.txt,true,316,42dd1d3eebe781f60b265b182e4d35daafc075839fd85702435c2cc35b13c8ff,Generated HTTP/report captures; no runtime references
+tmp/dayborn_ajax.html,true,12159,bacf87194cec4f89495e511423f90f51a15b061acab5a210a747fc66d539709a,Generated HTTP/report captures; no runtime references
+tmp/dayborn_ajax2.html,true,10318,79e0e453a4ccbe7921b418352f86ea3666c4b0b772896d28a36e91f815c44f2b,Generated HTTP/report captures; no runtime references
+tmp/dayborn_ajax2_headers.txt,true,316,4e86c8519f26eeb641c42b1a57112e9ba953df4b1c428e7c6ab4c93eca84c285,Generated HTTP/report captures; no runtime references
+tmp/dayborn_ajax_headers.txt,true,316,aeb0a7411a039b9db436839d6267253339ea105f655bcf307851fb0d5c325431,Generated HTTP/report captures; no runtime references
+tmp/dayborn_detail.csv,true,5334,d9559dc8a8cbdd2c1814a9221e858fa83c3ddff21a23cefe67a2f3a0a2ecbd46,Generated HTTP/report captures; no runtime references
+tmp/dayborn_detail_csv_headers.txt,true,399,76f659c318f70fa56150b6c20b12b535a474ea47ce3f878641b7dd90e6843fdd,Generated HTTP/report captures; no runtime references
+tmp/dayborn_headers.txt,true,316,1a5adcd866b2687897033f3a241a881a6594f90d40505ade9f0b9a39c12db34f,Generated HTTP/report captures; no runtime references
+tmp/dayborn_modal_fix.html,true,181150,20c0f6152d6d2399ec4dd88131a73259f67c5d675a7b9bd1ec22af13c813f59d,Generated HTTP/report captures; no runtime references
+tmp/dayborn_report.html,true,180943,d188afa5e35be2897f19071f12e6457a93137779ec77949355f209e0bec3813c,Generated HTTP/report captures; no runtime references
+tmp/dayborn_summary.csv,true,143856,f260b1a530da529271d763c617ad87792a18f6b028edabc91a93668e01874b31,Generated HTTP/report captures; no runtime references
+tmp/dayborn_summary_csv_headers.txt,true,396,087f0a22ee3b817094ce2fdff55f970943bececf3f96911c2698a39b86adda7a,Generated HTTP/report captures; no runtime references
+tmp/made_ajax.html,true,12183,76bd38410c41a0166fa1eb15b461129989293e75b2d2b6ed379d0783319d5995,Generated HTTP/report captures; no runtime references
+tmp/made_ajax_headers.txt,true,316,bfb7d4c92482bd99009b6259a6433f409cfac113bdb9291c11e7f9449b6a81b8,Generated HTTP/report captures; no runtime references
+tmp/made_csv_headers.txt,true,387,50ecc791071320e5e34cae8ce8b2e268085b1323f4dbf9b75b73aabec0b53e65,Generated HTTP/report captures; no runtime references
+tmp/made_final.html,true,174364,a894bcd8e4586922de8248acd752fb741a7daab89708895bb75690fb49602437,Generated HTTP/report captures; no runtime references
+tmp/made_final_headers.txt,true,316,8154813037b69b22a500210512f95617b296f72245e1754ab9267395fedefa96,Generated HTTP/report captures; no runtime references
+tmp/made_headers.txt,true,316,887da92dd8377b69fdeed06d248b8238d14f76caed4ef414604553e6c5d7bb73,Generated HTTP/report captures; no runtime references
+tmp/made_report.html,true,176167,bafa0b7471a06eb8a5e3475b96efe4b7c00e8ffad7b1dac56ef5daedf2ebffef,Generated HTTP/report captures; no runtime references
+tmp/made_search.html,true,161427,af50e4274a6853c27ffba65fac49a1430b45ad3c6a5678f337eb35b822a0e881,Generated HTTP/report captures; no runtime references
+tmp/made_search_headers.txt,true,316,e9e1fc3531998851300225afcb4bc18a7aac11593d40375d685fc123a5aba940,Generated HTTP/report captures; no runtime references
+tmp/made_summary.csv,true,158122,e05cc82cd4673dafac700becaa3358f8a6317c9a8d8e2bea4c29afad8ad680ca,Generated HTTP/report captures; no runtime references
+tmp/org_ajax.html,true,12078,af0e331b41157399cd60f3875512bd3e172b4df128b38c3b4b4a31baeccf6214,Generated HTTP/report captures; no runtime references
+tmp/org_ajax_headers.txt,true,316,ec91902b63c0567e7d7db48cdfe642324156059a283792c532f7ac495b53a292,Generated HTTP/report captures; no runtime references
+tmp/org_csv_headers.txt,true,400,35c73a1f0360fc6aa1d68a8422408de900ef4ae1f98e807cdccd0b0e1f85caa6,Generated HTTP/report captures; no runtime references
+tmp/org_final.html,true,177306,aef1af374d32808ceb12cd41e14e58349aa037cd96ff45d49cd548a707edb335,Generated HTTP/report captures; no runtime references
+tmp/org_final_headers.txt,true,316,8154813037b69b22a500210512f95617b296f72245e1754ab9267395fedefa96,Generated HTTP/report captures; no runtime references
+tmp/org_headers.txt,true,316,3d86f32df5ca7d6e61919967df6a6b7d2ddbe97cfdb1fd5dfe1999dbbd92135b,Generated HTTP/report captures; no runtime references
+tmp/org_report.html,true,179101,8750e99e3a9f5073675870a4c47f825b8a39ae9e0b958eaf0f312e120bad642a,Generated HTTP/report captures; no runtime references
+tmp/org_summary.csv,true,149102,5808c92650b0a70302dec466986f595ca615523d996e580f516e2eb0cc121c3b,Generated HTTP/report captures; no runtime references
+views/43 access_dashboard.txt,true,1596,95ad53c7c69d98ea844a3d6ded4cb61d4a75d35ddc05d00032f87de240bb1c5c,"Ad hoc permission database export, unused by application"
+views/___health_view.php,true,4236,726e50c1461ac27ada7443b6f7ca6886b23a0848be2df5dae2489a21dbbcec17,Unreferenced alternate/backup implementation; canonical page retained
+views/ajax_get_device.php.bak,true,2317,dd8ae35d7d1dff3951d89a66f5469fe0aa3bc50c833f64a41848c8c6fb026e51,Unreferenced alternate/backup implementation; canonical page retained
+views/ajax_test_hubtel_v2.php,true,3416,615b2e16913f233be9cf65bfb5613e917fc843252954b89daf90229834c5e1fc,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+views/asset_approval_list copy.php,true,21189,e68a5a1ff5e024c457295014b7086e7c28e720358e79b88f6965566d15490214,Unreferenced alternate/backup implementation; canonical page retained
+views/attendance_list copy 2.php,true,42091,92e46c12cace1f467700b589b8b88c409141ac7d0e2e1f94c5d3490035137433,Unreferenced alternate/backup implementation; canonical page retained
+views/attendance_list copy.php,true,15314,786b42197ba70f19449dd1b410424377b68fb3e06f5bc944b4d5e1a629f60d72,Unreferenced alternate/backup implementation; canonical page retained
+views/attendance_mark copy.php,true,34430,d0b3ea21b2c586790f89d78471626f7e83525a50104ada531e21be8ae51993e8,Unreferenced alternate/backup implementation; canonical page retained
+views/attendance_mark_old.php,true,10596,ca07766cffcf97fd12d50eafb993edb318ccc331ad6eea6aa880ac47eacc080b,Unreferenced alternate/backup implementation; canonical page retained
+views/attendance_view copy.php,true,23796,321be2d78754e0aa6c55f20ec90679e54df8a832a51e439ac796c8bade67c07b,Unreferenced alternate/backup implementation; canonical page retained
+views/attendance_view_old.php,true,4094,851066e8b38bc18cd1ee59eb677f720f54a41b039af48573cb3637cad435adc0,Unreferenced alternate/backup implementation; canonical page retained
+views/debug_payments.php,true,3120,fc41f838f9ba1f5eecfc4fb98f4b582149074846a9f3dc030d76a7dbcd6b07ec,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+views/make_payment copy 2.php,true,50638,0ce30727e5867cc330de8d8fd2376c0f87cf43344238bd5f967533ee77c31b6f,Unreferenced alternate/backup implementation; canonical page retained
+views/make_payment copy.php,true,15652,1f7c21da862cf4c6d94f616e853864fac814fca1d5de0ac1cf4f45cfce00c65b,Unreferenced alternate/backup implementation; canonical page retained
+views/make_payment.php.bak,true,26309,aa06539f0cd8ad93974db0869f7b1da9e88acdfca588cb23842486d25fe635a0,Unreferenced alternate/backup implementation; canonical page retained
+views/make_payment.php.bak2,true,37548,24db0899ac8758cf0e79d57a14097ee1189ad421a0ac0cf2524ce8fbcc97058a,Unreferenced alternate/backup implementation; canonical page retained
+views/member_list.php.bak,true,38182,7ef6797088788eca8f457bb0fd88f8b829e6715bac5535da2758346c119e771c,Unreferenced alternate/backup implementation; canonical page retained
+views/member_list_temp.php,true,511,ca8851b600561d9ec9e62121c86b21978e5a5aa54eaed19bf28c54348772ec8d,Unreferenced alternate/backup implementation; canonical page retained
+views/member_upload_debug.log,true,23,661306649ba230039dd868ecfd70bcfc3950fe4f229fd9de676525c11d2b53e3,Generated runtime log; archive and exclude from Git
+views/member_view copy 2.php,true,44362,aeadf82c038a06e8c725a9896734b20ffdeedb8a37080cbeb8337e5eab15b920,Unreferenced alternate/backup implementation; canonical page retained
+views/member_view__gemini.php,true,49380,e115cc1d7be152f49a72e20927ed5baef0f4885a3c3d79e3e90e022bcc0b0b1d,Unreferenced alternate/backup implementation; canonical page retained
+views/member_view_copy.php,true,38514,1d6a05927ce51bf59bd13480c04ab0cfe4970d4888bee714b8011d3d22234268,Unreferenced alternate/backup implementation; canonical page retained
+views/member_view_new__.php,true,48281,e356c5a2c71daf15e4cd964ccbb5487941b075b2c40c07237303e06d14db12ec,Unreferenced alternate/backup implementation; canonical page retained
+views/my_organization_leader.bak.php,true,31197,807eecab4a2051a5a3f782b88c17781e90ce724d7ef0910367a506436b760af1,Unreferenced alternate/backup implementation; canonical page retained
+views/partials/event_calendar_debug.php,true,630,0d1524d2363ed434af5b4210a97f24959ccf370d068adcfc329e92cf70fa3ecf,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+views/partials/event_calendar_debugjs.php,true,989,29952bcfbbfc983e5d14d5ef99e07e427182e8debbd6c4842e696c702e163d74,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+views/payment_bulk copy.php,true,4335,3d113ee60d55ea3deae33aa458db50435e3179a44dfc01c5cabfd48aa48db7df,Unreferenced alternate/backup implementation; canonical page retained
+views/payment_bulk.php.bak,true,6417,90d78e83f29dfc2c5705c7549095d3c1cad0d0726014082a358c2bd5323ca99b,Unreferenced alternate/backup implementation; canonical page retained
+views/payment_formBACKK.php,true,49487,1b4f55d7ecce9a18c9698cf788d96ab879e117b742b893b3de4e98b59b930050,Unreferenced alternate/backup implementation; canonical page retained
+views/payment_form_november26.php,true,19495,86679c72140c64436a6906be0a2cb0b6bfae11cb02c16af21a1e3e6217ac0c2b,Unreferenced alternate/backup implementation; canonical page retained
+views/payment_history.php.bak,true,20416,e73fe2abe91dd1e5b158cc3b0995eb101c22c8d7b2307f7d5ebf1857c256607a,Unreferenced alternate/backup implementation; canonical page retained
+views/payment_history2.php,true,20416,e73fe2abe91dd1e5b158cc3b0995eb101c22c8d7b2307f7d5ebf1857c256607a,Unreferenced alternate/backup implementation; canonical page retained
+views/payment_list copy.php,true,68104,2d830d8c3f14b30711c95ec6295fb0fe2a17c42aedc854aaccd0a9fab0904909,Unreferenced alternate/backup implementation; canonical page retained
+views/payment_list.php.bak,true,49706,7cd4443969697920c85f4b8c0d88fad05c2f8f976f06f626c2ab50696d390ec2,Unreferenced alternate/backup implementation; canonical page retained
+views/payment_list.php.bak2,true,68104,2d830d8c3f14b30711c95ec6295fb0fe2a17c42aedc854aaccd0a9fab0904909,Unreferenced alternate/backup implementation; canonical page retained
+views/reports.php.bak,true,8900,347b346a2333e3bc0312d977ea38640d25e8da4fb2d5fe07d6842ee6c76265a8,Unreferenced alternate/backup implementation; canonical page retained
+views/reports/details/bibleclass_payment_report copy.php,true,11702,eda521099038874c321d9c052cd252aa8b9986cffbd3cd8d249046dc328e8e3c,Unreferenced alternate/backup implementation; canonical page retained
+views/reports/error_log,true,5778,2bfc5ff6e8eb6a3e031b50419fec5a4eb39df53e8c9a4b30c94c715d3770377b,Generated runtime log; archive and exclude from Git
+views/reports/payment_total_today2.php,true,22419,eb0cd17e598f532f63da35e9d6bf623e6287451d69b79d164b622fa7089f4049,Unreferenced alternate/backup implementation; canonical page retained
+views/test_hubtel_return.php,true,7068,aa591966eb8226068bb4bd75cc584cf0a85ac68cfeb91256809eded64c3deae2,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+views/test_hubtel_v2.php,true,12656,c91dfbdac1600599036a48e30e6bf73d5e4d7a8440d19d8bed72dd58f5184d43,Obsolete browser/payment/API diagnostic or hard-coded localhost test console
+views/user_dashboard - Copy.php,true,89241,621f2f14c1f29ee914169c47fc82f9f2466ae24c7f08592d2fc7f2649c240f9f,Unreferenced alternate/backup implementation; canonical page retained
+views/user_dashboard copy.php,true,62227,0b2f264106fd2530cd8d7bb1a8def13175a9696bebc88ee06104f0131ae1ec51,Unreferenced alternate/backup implementation; canonical page retained
+views/user_dashboard.php.bak,true,16155,aec7b8e76f0634d9df8b1d02adcc23a4a461e704667dce60c5fcae6cd6e177b9,Unreferenced alternate/backup implementation; canonical page retained
+views/user_dashboard.php.bak2,true,72438,91cc0dbec31287441151c7b08b56f105e2be5e03049355a5bbc9d275743c31a4,Unreferenced alternate/backup implementation; canonical page retained
+views/user_dashboard.php.bakkkkCurrent,true,70744,ab5bcfd47ca42d9ff452cefe4f4e4d9e4e692316820830bdf4d2c7805dde0fca,Unreferenced alternate/backup implementation; canonical page retained
+views/user_dashboard_bak.php,true,60709,5205c8b95764f510420a7aa8f5411c1710de5d04e98fcb06af716655976ad133,Unreferenced alternate/backup implementation; canonical page retained
+~$Freeman Major Update.docx,false,162,da912d4a696127adebcc37df52bd1fc9eb457254880958aff8056571cdd75136,Non-runtime requirements/reference document or Office temporary file; archive original
+~WRL0629.tmp,false,31869,875f764c45e3f425dde3c0881a80a1bb418d237906f8108d7f00233318503ea2,Non-runtime requirements/reference document or Office temporary file; archive original

@@ -638,3 +638,31 @@ application.env
 *.pfx
 *.keystore
 /*.sql
+
+# Generated artifacts and retired development material.
+error_log
+*.tmp
+*.bak*
+/tmp/*
+!/tmp/.htaccess
+/test-results/
+/.codex-logo-upload-test/
+/assets/_backup/
+/AdminLTE/pages/
+/AdminLTE/.github/
+/AdminLTE/*.html
+/assets/*.html
+/views/* copy*.php
+/views/*Copy*.php
+/views/*_copy.php
+/views/*_bak.php
+/views/*_old.php
+/*.doc
+/*.docx
+/*.ppt
+/*.pptx
+/*.xls
+/*.xlsx
+!/tests/README.md
+!/tests/view_output_integrity_smoke.php
+!/tests/report_pagination_smoke.php
