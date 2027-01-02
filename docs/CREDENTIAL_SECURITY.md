@@ -6,13 +6,19 @@ layer of protection. Equivalent rules are required when using another web server
 
 ## Server configuration
 
-Set `APP_PRIVATE_DIR` to an absolute directory **outside the document root**, owned
+For a simple installation, put database and provider settings directly in the
+ignored site `.env` and leave `APP_PRIVATE_DIR` unset. SMS settings saved through
+the portal use the ignored `.env.sms.json` beside it. Apache denies `.env` and
+all `.env.*` files, including temporary settings files. Keep these rules active
+and use file permission 0600 with PHP able to read/write the settings file.
+
+Alternatively, set `APP_PRIVATE_DIR` to an absolute directory **outside the document root**, owned
 by the application service account. The local ignored `.env` should contain only
 that pointer. Put environment configuration in `APP_PRIVATE_DIR/application.env`,
 or configure environment variables directly in the service manager. Real service
 environment variables take precedence over local files.
 
-SMS settings saved in the portal are stored as `APP_PRIVATE_DIR/sms_settings.json`.
+When a private directory is configured, SMS settings saved in the portal are stored as `APP_PRIVATE_DIR/sms_settings.json`.
 The tracked `config/sms_settings.json` contains only public defaults. Blank key
 fields preserve existing values; configured secrets are never sent back in HTML.
 Optional `ARKESEL_API_KEY`, `SMS_HUBTEL_API_KEY` and `SMS_HUBTEL_API_SECRET` environment

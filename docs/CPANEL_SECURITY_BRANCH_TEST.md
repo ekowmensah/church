@@ -15,24 +15,10 @@ Use a separate test database and database user. Install the normal Composer
 dependencies, including `vlucas/phpdotenv`, if `vendor/` is not already present.
 Do not copy the local XAMPP database defaults or Windows private-directory path.
 
-Create an account-owned directory outside all web document roots, for example:
-
-```text
-/home/CPANEL_USERNAME/myfreeman-private-test
-```
-
-Use directory permission 700 and file permission 600, with the PHP service able
-to read the configuration and write the private SMS settings. If the host uses
-`open_basedir`, the private directory must be included in its permitted paths.
-
-In the staging application directory create an ignored `.env` containing only:
-
-```dotenv
-APP_PRIVATE_DIR="/home/CPANEL_USERNAME/myfreeman-private-test"
-```
-
-Create `application.env` in the private directory with the **staging** URL and
-database settings. Use `.env.example` as the variable reference. Values below
+In the staging application directory create an ignored `.env` with the
+**staging** URL and database settings. No private folder is required; leave
+`APP_PRIVATE_DIR` unset. Use file permission 600 and allow PHP to read it.
+Use `.env.example` as the variable reference. Values below
 are placeholders to replace on the server, not working credentials:
 
 ```dotenv
@@ -50,9 +36,11 @@ designated test recipient. Use payment-provider test credentials when testing
 checkout. Do not copy live payment/SMS credentials or production callback URLs.
 Do not enable birthday SMS or other sending cron jobs on the staging site.
 
-The SMS settings screen saves credentials in the private directory, never in the
-tracked `config/sms_settings.json`. The private files and ignored `.env` are not
-included in Git pushes.
+The SMS settings screen saves credentials in the ignored `.env.sms.json` in the
+site directory, never in tracked `config/sms_settings.json`. PHP needs permission
+to create/update that file. Apache blocks `.env` and `.env.*`; verify both return
+403. These files are excluded from Git pushes. An external private directory is
+still supported as an optional configuration.
 
 ## Verify the staging deployment
 

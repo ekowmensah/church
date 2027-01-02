@@ -29,7 +29,7 @@ if (($_SERVER['REQUEST_METHOD']??'GET')==='POST') {
         sms_configuration_save($next);$_SESSION['sms_settings_updated']=true;
         header('Location: sms_settings.php',true,303);exit;
     } catch (InvalidArgumentException $e) {http_response_code(422);$error=$e->getMessage();}
-    catch (Throwable $e) {http_response_code(500);error_log('Private SMS settings could not be saved.');$error='SMS settings could not be saved. Check the private storage configuration.';}
+    catch (Throwable $e) {http_response_code(500);error_log('SMS settings could not be saved.');$error='SMS settings could not be saved. Check the settings file permissions.';}
 }
 $saved=!empty($_SESSION['sms_settings_updated']);unset($_SESSION['sms_settings_updated']);
 $h=static fn($value)=>htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');

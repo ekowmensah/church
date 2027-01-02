@@ -1,6 +1,14 @@
 <?php
 require_once __DIR__.'/private_storage.php';
 
+function sms_configuration_path(bool $create = false): string {
+    $configured=trim((string)(getenv('APP_PRIVATE_DIR') ?: ($_ENV['APP_PRIVATE_DIR']??$_SERVER['APP_PRIVATE_DIR']??'')));
+    $private=$configured!=='' ? app_private_file('sms_settings.json',$create) : null;
+    $path=$private ?: dirname(__DIR__).'/.env.sms.json';
+    if (is_link($path)) throw new RuntimeException('SMS settings cannot be a symbolic link.');
+    return $path;
+}
+
 function sms_configuration_load(): array {
     $settings=['default_provider'=>'arkesel',
         'arkesel'=>['sender'=>'FMC-KM','url'=>'https://sms.arkesel.com/api/v2/sms/send'],
@@ -14,7 +22,7 @@ function sms_configuration_load(): array {
         }
         if (in_array($defaults['default_provider']??'', ['arkesel','hubtel'],true)) $settings['default_provider']=$defaults['default_provider'];
     }
-    $path=app_private_file('sms_settings.json');
+    $path=sms_configuration_path();
     if ($path && is_file($path)) {
         $private=json_decode((string)file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
         if (!is_array($private)) throw new RuntimeException('Invalid private SMS configuration.');
@@ -36,5 +44,20 @@ function sms_configuration_save(array $settings): void {
     foreach (['arkesel'=>['api_key'=>'ARKESEL_API_KEY'],'hubtel'=>['api_key'=>'SMS_HUBTEL_API_KEY','api_secret'=>'SMS_HUBTEL_API_SECRET']] as $provider=>$fields) {
         foreach($fields as $field=>$variable) if (getenv($variable)) unset($settings[$provider][$field]);
     }
-    app_private_write_json('sms_settings.json',$settings);
+    $path=sms_configuration_path(true);
+    // The temporary name is also covered by the .env.* HTTP and Git exclusions.
+    $temporary=dirname($path).'/.env.sms.'.bin2hex(random_bytes(12)).'.tmp';
+    $handle=fopen($temporary,'x');
+    if ($handle===false) throw new RuntimeException('SMS settings storage is not writable.');
+    try {
+        chmod($temporary,0600);
+        $json=json_encode($settings,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)."\n";
+        if (fwrite($handle,$json)!==strlen($json)) throw new RuntimeException('SMS settings could not be saved.');
+        fclose($handle);$handle=null;
+        if (!rename($temporary,$path)) throw new RuntimeException('SMS settings could not be saved.');
+        chmod($path,0600);
+    } finally {
+        if (is_resource($handle)) fclose($handle);
+        if (is_file($temporary)) unlink($temporary);
+    }
 }
